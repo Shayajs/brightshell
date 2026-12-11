@@ -3,7 +3,7 @@
 namespace App\Support;
 
 /**
- * Domaine racine effectif pour les sous-domaines (admin.*, courses.*, …).
+ * Domaine racine effectif pour les sous-domaines (admin.*, cours.*, …).
  *
  * Ordre : BRIGHTSHELL_ROOT_DOMAIN si défini, sinon hôte de APP_URL (sans www.).
  */
@@ -70,13 +70,7 @@ final class BrightshellDomain
      */
     public static function effectiveApiHost(): string
     {
-        $apiHost = trim((string) config('brightshell.domains.api_host', ''));
-        $root = self::effectiveRoot();
-        if ($apiHost === '' && $root !== '') {
-            $apiHost = 'api.'.$root;
-        }
-
-        return $apiHost;
+        return PortalRegistry::host('api');
     }
 
     /**
@@ -84,13 +78,7 @@ final class BrightshellDomain
      */
     public static function effectiveShieldHost(): string
     {
-        $shieldHost = trim((string) config('brightshell.domains.shield_host', ''));
-        $root = self::effectiveRoot();
-        if ($shieldHost === '' && $root !== '') {
-            $shieldHost = 'shield.'.$root;
-        }
-
-        return $shieldHost;
+        return PortalRegistry::host('shield');
     }
 
     /**

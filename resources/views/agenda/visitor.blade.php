@@ -13,7 +13,7 @@
             <p class="mt-1 text-sm text-zinc-400">Cliquez un créneau disponible pour réserver.</p>
         </div>
         @if ($previewMode)
-            <a href="{{ route('agenda.index') }}"
+            <a href="{{ route('agenda.manage') }}"
                class="rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-2.5 text-sm font-semibold text-amber-200 transition hover:bg-amber-500/20">
                 ← Retour à la gestion
             </a>

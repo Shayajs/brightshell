@@ -12,62 +12,29 @@ final class PortalUrls
      */
     public static function forRoleSlug(string $slug): string
     {
-        $root = BrightshellDomain::effectiveRoot();
-        $scheme = BrightshellDomain::urlScheme();
-
-        return match ($slug) {
-            'admin' => self::resolve(
-                (string) config('brightshell.portals.admin_url', ''),
-                'admin',
-                $root,
-                $scheme
-            ),
-            'collaborator' => self::resolve(
-                (string) config('brightshell.portals.collabs_url', ''),
-                'collabs',
-                $root,
-                $scheme
-            ),
-            'client' => self::resolve(
-                (string) config('brightshell.portals.users_url', ''),
-                'users',
-                $root,
-                $scheme
-            ),
-            'student' => self::resolve(
-                (string) config('brightshell.portals.courses_url', ''),
-                'courses',
-                $root,
-                $scheme
-            ),
-            default => rtrim((string) config('app.url'), '/').'/',
+        $key = match ($slug) {
+            'admin' => 'admin',
+            'collaborator' => 'collabs',
+            'client' => 'users',
+            'student' => 'cours',
+            default => null,
         };
+
+        if ($key === null) {
+            return rtrim((string) config('app.url'), '/').'/';
+        }
+
+        return PortalRegistry::url($key);
     }
 
     public static function settingsUrl(): string
     {
-        $root = BrightshellDomain::effectiveRoot();
-        $scheme = BrightshellDomain::urlScheme();
-
-        return self::resolve(
-            (string) config('brightshell.portals.settings_url', ''),
-            'settings',
-            $root,
-            $scheme
-        );
+        return PortalRegistry::url('settings');
     }
 
     public static function docsUrl(): string
     {
-        $root = BrightshellDomain::effectiveRoot();
-        $scheme = BrightshellDomain::urlScheme();
-
-        return self::resolve(
-            (string) config('brightshell.portals.docs_url', ''),
-            'docs',
-            $root,
-            $scheme
-        );
+        return PortalRegistry::url('docs');
     }
 
     /**
@@ -75,36 +42,12 @@ final class PortalUrls
      */
     public static function homeUrl(): string
     {
-        $root = BrightshellDomain::effectiveRoot();
-        if ($root === '') {
-            return '';
-        }
-
-        $scheme = BrightshellDomain::urlScheme();
-
-        return self::resolve(
-            (string) config('brightshell.portals.home_url', ''),
-            'home',
-            $root,
-            $scheme
-        );
+        return PortalRegistry::url('home');
     }
 
     public static function projectUrl(): string
     {
-        $root = BrightshellDomain::effectiveRoot();
-        if ($root === '') {
-            return '';
-        }
-
-        $scheme = BrightshellDomain::urlScheme();
-
-        return self::resolve(
-            (string) config('brightshell.portals.project_url', ''),
-            'project',
-            $root,
-            $scheme
-        );
+        return PortalRegistry::url('project');
     }
 
     /**
@@ -112,48 +55,11 @@ final class PortalUrls
      */
     public static function prospectsUrl(): string
     {
-        $root = BrightshellDomain::effectiveRoot();
-        if ($root === '') {
-            return '';
-        }
-
-        $scheme = BrightshellDomain::urlScheme();
-
-        return self::resolve(
-            (string) config('brightshell.portals.prospects_url', ''),
-            'prospects',
-            $root,
-            $scheme
-        );
+        return PortalRegistry::url('prospects');
     }
 
     public static function visioUrl(): string
     {
-        $root = BrightshellDomain::effectiveRoot();
-        if ($root === '') {
-            return '';
-        }
-
-        $scheme = BrightshellDomain::urlScheme();
-
-        return self::resolve(
-            (string) config('brightshell.portals.visio_url', ''),
-            'visio',
-            $root,
-            $scheme
-        );
-    }
-
-    private static function resolve(string $explicitUrl, string $subdomain, string $rootDomain, string $scheme): string
-    {
-        if ($explicitUrl !== '') {
-            return rtrim($explicitUrl, '/').'/';
-        }
-
-        if ($rootDomain !== '') {
-            return $scheme.'://'.$subdomain.'.'.ltrim($rootDomain, '/').'/';
-        }
-
-        return rtrim((string) config('app.url'), '/').'/';
+        return PortalRegistry::url('visio');
     }
 }

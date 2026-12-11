@@ -1471,6 +1471,12 @@ html:has(body.brightshell-vitrine)::-webkit-scrollbar-thumb:hover {
     border-color: rgba(111, 200, 255, 0.64);
 }
 
+a.auth-submit {
+    display: block;
+    text-align: center;
+    text-decoration: none;
+}
+
 .auth-role-fieldset {
     margin: 0;
     padding: 0;

@@ -179,7 +179,7 @@
         @endif
     </div>
 
-    <a href="{{ rtrim(\App\Support\BrightshellDomain::publicSiteUrl(), '/') }}/contact" class="auth-secondary-link">
+    <a href="{{ route('contact') }}" class="auth-secondary-link">
         Une question ? <strong>Nous contacter →</strong>
     </a>
 @endsection

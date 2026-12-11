@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\BlockWebVitrineOnApiHost;
 use App\Http\Middleware\BlockWebVitrineOnShieldHost;
+use App\Http\Middleware\RedirectLegacyPortalHost;
 use App\Http\Middleware\DeveloperApiCors;
 use App\Http\Middleware\EnsureBrightShieldUser;
 use App\Http\Middleware\EnsureSanctumApiUser;
@@ -12,6 +13,7 @@ use App\Http\Middleware\ForceJsonForApiRequests;
 use App\Http\Middleware\PublicApiCors;
 use App\Support\AdminEmailVerification;
 use App\Support\BrightshellDomain;
+use App\Support\PortalRegistry;
 use App\Support\RoleResolver;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -49,11 +51,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 });
             }
 
-            $apiHost = trim((string) config('brightshell.domains.api_host', ''));
-            $root = BrightshellDomain::effectiveRoot();
-            if ($apiHost === '' && $root !== '') {
-                $apiHost = 'api.'.$root;
-            }
+            $apiHost = PortalRegistry::host('api');
             if ($apiHost === '') {
                 return;
             }
@@ -105,6 +103,9 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->trustProxies(at: '*');
+        $middleware->web(prepend: [
+            RedirectLegacyPortalHost::class,
+        ]);
         $middleware->validateCsrfTokens(except: [
             'oauth/token',
             'oauth/token/*',

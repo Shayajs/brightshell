@@ -28,6 +28,7 @@ return [
         /** Hosts portails dédiés — vide = {sub}.{root} */
         'collabs_host' => env('BRIGHTSHELL_COLLABS_HOST'),
         'users_host' => env('BRIGHTSHELL_USERS_HOST'),
+        /** Portail élèves — vide = cours.{root}. L’hôte courses.{root} redirige vers celui-ci. */
         'courses_host' => env('BRIGHTSHELL_COURSES_HOST'),
         'settings_host' => env('BRIGHTSHELL_SETTINGS_HOST'),
         /** Documentation interne — vide = docs.{root} */
@@ -42,6 +43,10 @@ return [
         'visio_host' => env('BRIGHTSHELL_VISIO_HOST'),
         /** Agenda / prise de rendez-vous public — vide = agenda.{root} */
         'agenda_host' => env('BRIGHTSHELL_AGENDA_HOST'),
+        /** Formulaire de contact — vide = contact.{root} */
+        'contact_host' => env('BRIGHTSHELL_CONTACT_HOST'),
+        /** CV public — vide = cv.{root} */
+        'cv_host' => env('BRIGHTSHELL_CV_HOST'),
         /** API publique lecture seule — vide = api.{root} */
         'api_host' => env('BRIGHTSHELL_API_HOST'),
         /** BrightShield (OAuth2 / OIDC) — vide = shield.{root} */
@@ -50,6 +55,148 @@ return [
         'mail_web_host' => env('BRIGHTSHELL_MAIL_WEB_HOST'),
         /** Sous-domaines qui servent la même vitrine que le site principal (ex. www) */
         'vitrine_subdomains' => array_values(array_filter(array_map('trim', explode(',', env('BRIGHTSHELL_VITRINE_SUBDOMAINS', 'www'))))),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Registre des portails (hôte, routes, middlewares)
+    |--------------------------------------------------------------------------
+    |
+    | domain_key : clé de domains.* (surcharge d’hôte). Vide = {subdomain}.{root}.
+    | url_key : clé de portals.* (URL absolue optionnelle).
+    | mount : web (routes/web.php), bootstrap (api / shield), external (pas de routes ici).
+    |
+    */
+    'registry' => [
+        'account' => [
+            'subdomain' => 'account',
+            'domain_key' => 'account_host',
+            'routes' => 'routes/portals/account.php',
+            'middleware' => [],
+            'mount' => 'web',
+        ],
+        'home' => [
+            'subdomain' => 'home',
+            'domain_key' => 'home_host',
+            'url_key' => 'home_url',
+            'routes' => 'routes/portals/home.php',
+            'middleware' => ['auth', 'verified'],
+            'mount' => 'web',
+            'url_without_root' => 'empty',
+        ],
+        'admin' => [
+            'subdomain' => 'admin',
+            'domain_key' => 'admin_host',
+            'url_key' => 'admin_url',
+            'routes' => 'routes/portals/admin.php',
+            'middleware' => ['auth', 'verified', \App\Http\Middleware\EnsureUserCanAccessAdminPortal::class],
+            'mount' => 'web',
+        ],
+        'agenda' => [
+            'subdomain' => 'agenda',
+            'domain_key' => 'agenda_host',
+            'routes' => 'routes/portals/agenda.php',
+            'middleware' => [],
+            'mount' => 'web',
+        ],
+        'contact' => [
+            'subdomain' => 'contact',
+            'domain_key' => 'contact_host',
+            'routes' => 'routes/portals/contact.php',
+            'middleware' => [],
+            'mount' => 'web',
+        ],
+        'cv' => [
+            'subdomain' => 'cv',
+            'domain_key' => 'cv_host',
+            'routes' => 'routes/portals/cv.php',
+            'middleware' => [],
+            'mount' => 'web',
+        ],
+        'prospects' => [
+            'subdomain' => 'prospects',
+            'domain_key' => 'prospects_host',
+            'url_key' => 'prospects_url',
+            'routes' => 'routes/portals/prospects.php',
+            'middleware' => ['auth', 'verified', \App\Http\Middleware\EnsureUserCanAccessAdminPortal::class],
+            'mount' => 'web',
+            'url_without_root' => 'empty',
+        ],
+        'collabs' => [
+            'subdomain' => 'collabs',
+            'domain_key' => 'collabs_host',
+            'url_key' => 'collabs_url',
+            'routes' => 'routes/portals/collabs.php',
+            'middleware' => ['auth', 'verified', 'roles.any:collaborator'],
+            'mount' => 'web',
+        ],
+        'users' => [
+            'subdomain' => 'users',
+            'domain_key' => 'users_host',
+            'url_key' => 'users_url',
+            'routes' => 'routes/portals/users.php',
+            'middleware' => ['auth', 'verified', 'roles.any:client'],
+            'mount' => 'web',
+        ],
+        'cours' => [
+            'subdomain' => 'cours',
+            'domain_key' => 'courses_host',
+            'url_key' => 'courses_url',
+            'routes' => 'routes/portals/cours.php',
+            'middleware' => ['auth', 'verified', 'roles.any:student'],
+            'legacy' => ['courses'],
+            'layout_key' => 'courses',
+            'mount' => 'web',
+        ],
+        'settings' => [
+            'subdomain' => 'settings',
+            'domain_key' => 'settings_host',
+            'url_key' => 'settings_url',
+            'routes' => 'routes/portals/settings.php',
+            'middleware' => ['auth', 'verified'],
+            'mount' => 'web',
+        ],
+        'project' => [
+            'subdomain' => 'project',
+            'domain_key' => 'project_host',
+            'url_key' => 'project_url',
+            'routes' => 'routes/portals/project.php',
+            'middleware' => ['auth', 'verified', 'portal.project'],
+            'mount' => 'web',
+            'url_without_root' => 'empty',
+        ],
+        'visio' => [
+            'subdomain' => 'visio',
+            'domain_key' => 'visio_host',
+            'url_key' => 'visio_url',
+            'routes' => 'routes/portals/visio.php',
+            'middleware' => [],
+            'mount' => 'web',
+            'url_without_root' => 'empty',
+        ],
+        'docs' => [
+            'subdomain' => 'docs',
+            'domain_key' => 'docs_host',
+            'url_key' => 'docs_url',
+            'routes' => 'routes/portals/docs.php',
+            'middleware' => ['auth', 'verified'],
+            'mount' => 'web',
+        ],
+        'api' => [
+            'subdomain' => 'api',
+            'domain_key' => 'api_host',
+            'mount' => 'bootstrap',
+        ],
+        'shield' => [
+            'subdomain' => 'shield',
+            'domain_key' => 'shield_host',
+            'mount' => 'bootstrap',
+        ],
+        'mail' => [
+            'subdomain' => 'mail',
+            'domain_key' => 'mail_web_host',
+            'mount' => 'external',
+        ],
     ],
 
     /*
@@ -96,7 +243,7 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Page contact publique (/contact)
+    | Page contact publique (contact.{root})
     |--------------------------------------------------------------------------
     |
     | Adresse e-mail recevant les messages des 4 types de contact.

@@ -1,5 +1,3 @@
-@use('App\Support\BrightshellDomain')
-
 @extends('layouts.agenda')
 
 @section('title', 'Agenda — Gestion')
@@ -8,7 +6,7 @@
 <div class="mx-auto flex min-h-screen w-full max-w-7xl flex-col px-4 py-6 sm:px-8 sm:py-8">
     <header class="mb-5 flex flex-wrap items-center justify-between gap-4">
         <div>
-            <a href="{{ BrightshellDomain::publicSiteUrl() }}" class="text-xs font-semibold uppercase tracking-[0.18em] text-zinc-500 transition hover:text-indigo-300">← BrightShell</a>
+            <a href="{{ route('admin.dashboard') }}" class="text-xs font-semibold uppercase tracking-[0.18em] text-zinc-500 transition hover:text-indigo-300">← Administration</a>
             <h1 class="mt-2 font-display text-3xl font-bold text-white">Agenda — Gestion</h1>
             <p class="mt-1 text-sm text-zinc-400">Vous êtes disponible automatiquement selon la plage par défaut. Bloquez vos indisponibilités (RDV, boulot) pour griser les créneaux concernés.</p>
         </div>

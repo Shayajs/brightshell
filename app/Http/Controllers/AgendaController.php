@@ -19,20 +19,22 @@ class AgendaController extends Controller
     }
 
     /**
-     * Point d'entrée unique du sous-domaine agenda.* :
-     * un admin connecté gère les créneaux, tout autre visiteur voit le
-     * calendrier public de réservation.
+     * Calendrier public de réservation (agenda.*), y compris pour un admin connecté.
      */
-    public function index(Request $request): View
+    public function index(): View
     {
-        if ($this->isAdmin($request)) {
-            return view('agenda.admin', $this->buildSlots(true) + [
-                'settings' => AvailabilitySetting::current(),
-            ]);
-        }
-
         return view('agenda.visitor', $this->buildSlots(false) + [
             'previewMode' => false,
+        ]);
+    }
+
+    /**
+     * Gestion des créneaux, occupations et disponibilités (admin /agenda).
+     */
+    public function manage(): View
+    {
+        return view('agenda.admin', $this->buildSlots(true) + [
+            'settings' => AvailabilitySetting::current(),
         ]);
     }
 

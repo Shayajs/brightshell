@@ -6,6 +6,7 @@
 @php
     $p30 = $dashboard['periods']['30j'];
     $k0 = $p30['kpis'];
+    $adminZones = \App\Support\AdminZones::all();
 @endphp
 
 @section('content')
@@ -37,6 +38,23 @@
                     aria-pressed="false">Année</button>
             </div>
         </div>
+
+        <section class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3" aria-label="Espaces d’administration">
+            @foreach ($adminZones as $zone)
+                <a
+                    href="{{ route($zone['home']) }}"
+                    class="group flex min-w-0 flex-col rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5 shadow-sm ring-1 ring-white/5 transition hover:border-indigo-500/40 hover:ring-indigo-500/20"
+                >
+                    <span class="flex items-center gap-3">
+                        <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-500/15 text-indigo-300 ring-1 ring-indigo-500/25" aria-hidden="true">
+                            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">{!! $zone['icon'] !!}</svg>
+                        </span>
+                        <span class="font-display text-base font-bold text-white">{{ $zone['label'] }}</span>
+                    </span>
+                    <span class="mt-3 text-sm leading-relaxed text-zinc-400">{{ $zone['description'] }}</span>
+                </a>
+            @endforeach
+        </section>
 
         <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4 xl:gap-4" aria-label="Indicateurs clés">
             <article class="flex min-h-0 min-w-0 flex-col rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5 shadow-sm ring-1 ring-white/5 transition hover:border-zinc-700 hover:ring-indigo-500/10">
