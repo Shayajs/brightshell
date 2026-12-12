@@ -35,10 +35,17 @@
 
     <h1 class="auth-title">Prendre contact</h1>
     <p class="auth-subtitle" data-contact-subtitle>{{ $typeIntros[$activeType] }}</p>
-    <p class="contact-agenda-hint">
-        Vous préférez un créneau ?
-        <a href="{{ route('agenda.index') }}">Prendre rendez-vous</a>
-    </p>
+    <div class="contact-agenda-hint">
+        @include('pages.partials.homesite-icon', ['name' => 'calendar', 'class' => 'contact-agenda-hint__icon'])
+        <div class="contact-agenda-hint__text">
+            <p class="contact-agenda-hint__title">Vous préférez en parler de vive voix ?</p>
+            <p class="contact-agenda-hint__sub">Choisissez directement un créneau avec Lucas.</p>
+        </div>
+        <a href="{{ route('agenda.index') }}" class="contact-agenda-hint__btn">
+            Prendre rendez-vous
+            @include('pages.partials.homesite-icon', ['name' => 'arrow', 'class' => 'contact-agenda-hint__arrow'])
+        </a>
+    </div>
 
     <div
         class="contact-form-root"

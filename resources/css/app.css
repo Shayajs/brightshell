@@ -2487,9 +2487,47 @@ a.auth-submit {
     }
 }
 
-body.auth-shell:has(.auth-shell__panel--contact) {
-    overflow-x: hidden;
-    overflow-y: visible;
+/* Barre de défilement BrightShell — panneau contact (desktop) et page (mobile) */
+.auth-shell__panel--contact,
+html:has(.auth-shell__panel--contact) {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(150, 192, 232, 0.55) transparent;
+}
+
+.auth-shell__panel--contact::-webkit-scrollbar,
+html:has(.auth-shell__panel--contact)::-webkit-scrollbar {
+    width: 10px;
+}
+
+.auth-shell__panel--contact::-webkit-scrollbar-track,
+html:has(.auth-shell__panel--contact)::-webkit-scrollbar-track {
+    margin: 1.25rem 0;
+    background: linear-gradient(to right, transparent 4px, rgba(175, 211, 247, 0.1) 4px, rgba(175, 211, 247, 0.1) 6px, transparent 6px);
+}
+
+.auth-shell__panel--contact::-webkit-scrollbar-thumb,
+html:has(.auth-shell__panel--contact)::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #dceaf8 0%, #7fa6d2 55%, #3f6496 100%) padding-box;
+    box-shadow: 0 0 10px rgba(150, 195, 240, 0.35);
+}
+
+.auth-shell__panel--contact::-webkit-scrollbar-thumb:hover,
+html:has(.auth-shell__panel--contact)::-webkit-scrollbar-thumb:hover {
+    border-width: 2px;
+    background: linear-gradient(180deg, #f5faff 0%, #9cc0e8 55%, #5a7eae 100%) padding-box;
+}
+
+@media (max-width: 1023px) {
+    body.auth-shell:has(.auth-shell__panel--contact) {
+        overflow-x: hidden;
+        overflow-y: visible;
+    }
+
+    html:has(.auth-shell__panel--contact) {
+        background: var(--bs-glacier-bg);
+    }
 }
 
 .contact-aside {
@@ -2502,8 +2540,6 @@ body.auth-shell:has(.auth-shell__panel--contact) {
     }
 
     .contact-aside {
-        position: sticky;
-        top: 0;
         flex: 1 1 auto;
         min-width: 0;
         height: 100vh;
@@ -2518,6 +2554,11 @@ body.auth-shell:has(.auth-shell__panel--contact) {
         flex: 0 0 auto;
         width: min(62vw, 70rem);
         max-width: min(62vw, 70rem);
+        height: 100vh;
+        height: 100dvh;
+        max-height: 100dvh;
+        overflow-y: auto;
+        scroll-behavior: smooth;
         justify-content: flex-start;
         padding: 4.8rem clamp(1.8rem, 2.5vw, 3rem) 2.5rem;
     }
@@ -2607,22 +2648,89 @@ body.auth-shell:has(.auth-shell__panel--contact) {
 }
 
 .contact-agenda-hint {
-    margin: -0.35rem 0 1rem;
-    text-align: center;
-    font-size: 0.78rem;
-    line-height: 1.45;
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    margin: 0.4rem 0 1.2rem;
+    padding: 0.85rem 0.95rem;
+    border: 1px solid rgba(175, 211, 247, 0.2);
+    border-radius: 0.9rem;
+    background: linear-gradient(120deg, rgba(126, 200, 255, 0.08), rgba(16, 62, 113, 0.18));
+}
+
+.contact-agenda-hint__icon {
+    flex-shrink: 0;
+    width: 2.4rem;
+    height: 2.4rem;
+    padding: 0.5rem;
+    color: #e8f0fa;
+    border: 1px solid rgba(175, 211, 247, 0.28);
+    border-radius: 0.7rem;
+    background: rgba(175, 211, 247, 0.06);
+}
+
+.contact-agenda-hint__text {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.contact-agenda-hint__title {
+    margin: 0;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #f3f8ff;
+}
+
+.contact-agenda-hint__sub {
+    margin: 0.15rem 0 0;
+    font-size: 0.76rem;
+    line-height: 1.4;
     color: var(--bs-glacier-muted);
 }
 
-.contact-agenda-hint a {
-    color: #7ec8ff;
-    font-weight: 700;
-    text-decoration: underline;
-    text-underline-offset: 2px;
+.contact-agenda-hint__btn {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+    padding: 0.5rem 1rem;
+    font-family: 'Gilroy ExtraBold', sans-serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: #07111f;
+    background: #e8f0fa;
+    border: 1px solid #e8f0fa;
+    border-radius: 0.65rem;
+    transition: background 0.2s ease, color 0.2s ease;
 }
 
-.contact-agenda-hint a:hover {
-    color: #f3faff;
+.contact-agenda-hint__btn:hover {
+    background: transparent;
+    color: #f5faff;
+}
+
+.contact-agenda-hint__arrow {
+    width: 1rem;
+    height: 1rem;
+    transition: transform 0.2s ease;
+}
+
+.contact-agenda-hint__btn:hover .contact-agenda-hint__arrow {
+    transform: translateX(3px);
+}
+
+@media (max-width: 560px) {
+    .contact-agenda-hint {
+        flex-wrap: wrap;
+    }
+
+    .contact-agenda-hint__btn {
+        width: 100%;
+        justify-content: center;
+    }
 }
 
 .contact-type-grid {

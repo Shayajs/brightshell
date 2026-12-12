@@ -456,6 +456,47 @@ body.homesite-page main,
     border-top: 1px solid rgba(176, 202, 230, 0.16);
 }
 
+.homesite-system__media {
+    margin: 0 0 1.5rem;
+    overflow: hidden;
+    border: 1px solid rgba(176, 202, 230, 0.2);
+    border-radius: 1rem;
+    background: rgba(8, 16, 28, 0.6);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    aspect-ratio: 16 / 10;
+}
+
+.homesite-system__media img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    transition: transform 0.6s ease;
+}
+
+.homesite-system--media:hover .homesite-system__media img {
+    transform: scale(1.025);
+}
+
+@media (min-width: 900px) {
+    .homesite-system--media {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+        gap: clamp(2rem, 4vw, 4rem);
+        align-items: center;
+        padding: 3rem 0;
+    }
+
+    .homesite-system__media {
+        margin: 0;
+    }
+
+    .homesite-systems .homesite-system--media:nth-of-type(even) .homesite-system__media {
+        order: 2;
+    }
+}
+
 .homesite-system__title {
     margin: 0.45rem 0 0;
     font-family: 'Gilroy ExtraBold', sans-serif;

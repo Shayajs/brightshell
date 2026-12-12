@@ -33,6 +33,7 @@
             'situation' => $story['situation'] ?? ($project['description'] ?? ''),
             'runs' => $story['runs'] ?? ($project['description'] ?? ''),
             'tags' => $project['tags'] ?? [],
+            'image' => ! empty($project['image']) ? asset(ltrim($project['image'], '/')) : null,
         ];
     });
 
@@ -47,6 +48,7 @@
             'situation' => $story['situation'] ?? ($project['description'] ?? ''),
             'runs' => $story['runs'] ?? ($project['description'] ?? ''),
             'tags' => $project['tags'] ?? [],
+            'image' => ! empty($project['image']) ? asset(ltrim($project['image'], '/')) : null,
         ]);
     }
 @endphp
@@ -140,17 +142,29 @@
         <h2 id="homesite-realisations-title" class="homesite-block__label">Systèmes déjà en marche</h2>
         <div class="homesite-systems">
             @forelse ($systems as $system)
-                <article class="homesite-system">
-                    <p class="homesite-system__kicker">{{ $system['kicker'] }}</p>
-                    <h3 class="homesite-system__title">{{ $system['title'] }}</h3>
-                    <p class="homesite-system__situation">{{ $system['situation'] }}</p>
-                    <p class="homesite-system__runs">{{ $system['runs'] }}</p>
-                    @if (! empty($system['tags']))
-                        <p class="homesite-stack">{{ implode(' · ', $system['tags']) }}</p>
+                <article @class(['homesite-system', 'homesite-system--media' => ! empty($system['image'])])>
+                    @if (! empty($system['image']))
+                        <figure class="homesite-system__media">
+                            <img
+                                src="{{ $system['image'] }}"
+                                alt="Capture de {{ $system['title'] }}"
+                                loading="lazy"
+                                decoding="async"
+                            >
+                        </figure>
                     @endif
-                    @if (! empty($system['url']))
-                        <a class="homesite-system__link" href="{{ $system['url'] }}" target="_blank" rel="noopener noreferrer">Voir le système @include('pages.partials.homesite-icon', ['name' => 'external'])</a>
-                    @endif
+                    <div class="homesite-system__body">
+                        <p class="homesite-system__kicker">{{ $system['kicker'] }}</p>
+                        <h3 class="homesite-system__title">{{ $system['title'] }}</h3>
+                        <p class="homesite-system__situation">{{ $system['situation'] }}</p>
+                        <p class="homesite-system__runs">{{ $system['runs'] }}</p>
+                        @if (! empty($system['tags']))
+                            <p class="homesite-stack">{{ implode(' · ', $system['tags']) }}</p>
+                        @endif
+                        @if (! empty($system['url']))
+                            <a class="homesite-system__link" href="{{ $system['url'] }}" target="_blank" rel="noopener noreferrer">Voir le système @include('pages.partials.homesite-icon', ['name' => 'external'])</a>
+                        @endif
+                    </div>
                 </article>
             @empty
                 <p class="homesite-block__text">Les systèmes livrés seront affichés ici.</p>
