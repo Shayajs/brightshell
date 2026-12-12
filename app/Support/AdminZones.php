@@ -26,7 +26,7 @@ final class AdminZones
                     self::link('Quesako Builder', 'admin.quesako-builder.edit', ['admin.quesako-builder.*'], '<path d="M4 7h16M4 12h12M4 17h8"/><path d="M18 17l2 2 4-4"/>'),
                     self::link('Mon CV', 'admin.cv.index', ['admin.cv.*'], '<rect x="2" y="2" width="20" height="20" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/>'),
                     self::link('Identité & mails', 'admin.site-appearance.edit', ['admin.site-appearance.*'], '<circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>'),
-                    self::link('Messages de contact', 'admin.contact-messages.index', ['admin.contact-messages.*'], '<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>'),
+                    self::link('Messages de contact', 'admin.contact-messages.index', ['admin.contact-messages.*'], '<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>', badge: 'contacts'),
                 ],
             ],
             'cours' => [
@@ -66,11 +66,12 @@ final class AdminZones
             ],
             'agenda' => [
                 'label' => 'Agenda',
-                'description' => 'Créneaux et disponibilités',
+                'description' => 'Demandes de RDV, créneaux et disponibilités',
                 'prefix' => 'agenda',
                 'home' => 'agenda.manage',
                 'icon' => '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
                 'links' => [
+                    self::link('Demandes de RDV', 'admin.appointment-bookings.index', ['admin.appointment-bookings.*'], '<path d="M8 2v4M16 2v4"/><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/>', badge: 'bookings'),
                     self::link('Gestion des créneaux', 'agenda.manage', ['agenda.manage', 'agenda.slots.*', 'agenda.busy.*', 'agenda.availability.*'], '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>'),
                     self::link('Aperçu public', 'agenda.preview', ['agenda.preview'], '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>', true),
                 ],
@@ -193,7 +194,7 @@ final class AdminZones
     }
 
     /**
-     * @return list<array{href: string, label: string, icon: string, active: bool, external: bool}>
+     * @return list<array{href: string, label: string, icon: string, active: bool, external: bool, badge: int}>
      */
     public static function resolvedLinks(string $zone): array
     {
@@ -218,6 +219,7 @@ final class AdminZones
                 'icon' => (string) $link['icon'],
                 'active' => $active,
                 'external' => (bool) ($link['external'] ?? false),
+                'badge' => isset($link['badge']) ? AdminInbox::count((string) $link['badge']) : 0,
             ];
         }
 
@@ -251,7 +253,7 @@ final class AdminZones
      * @param  list<string>  $active
      * @return array<string, mixed>
      */
-    private static function link(string $label, string $route, array $active, string $icon, bool $external = false): array
+    private static function link(string $label, string $route, array $active, string $icon, bool $external = false, ?string $badge = null): array
     {
         return [
             'label' => $label,
@@ -259,6 +261,20 @@ final class AdminZones
             'active' => $active,
             'icon' => $icon,
             'external' => $external,
+            'badge' => $badge,
         ];
+    }
+
+    /** Total « à traiter » d’un espace (somme des badges de ses liens). */
+    public static function zoneBadge(string $zone): int
+    {
+        $total = 0;
+        foreach (self::all()[$zone]['links'] ?? [] as $link) {
+            if (! empty($link['badge'])) {
+                $total += AdminInbox::count((string) $link['badge']);
+            }
+        }
+
+        return $total;
     }
 }

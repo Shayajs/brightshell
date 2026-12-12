@@ -616,7 +616,8 @@ body.home-vitrine .background-decoration {
     height: 2.75rem;
 }
 
-body.homesite-page .nav-logo-mark {
+body.homesite-page .nav-logo-mark,
+body.cv-page .nav-logo-mark {
     display: block;
 }
 
@@ -646,7 +647,8 @@ body.homesite-page .nav-logo-mark {
         height: 2.25rem;
     }
 
-    body.homesite-page .nav-logo__text {
+    body.homesite-page .nav-logo__text,
+    body.cv-page .nav-logo__text {
         display: none;
     }
 }

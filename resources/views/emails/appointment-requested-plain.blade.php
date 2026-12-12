@@ -15,4 +15,6 @@ Téléphone : {{ $booking->phone }}
 ------------------------------------------------------------
 
 @endif
+Admin : {{ route('admin.appointment-bookings.index') }}
+
 Reçu le {{ $booking->created_at->format('d/m/Y à H:i') }}@if ($booking->ip) — IP {{ $booking->ip }}@endif

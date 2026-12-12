@@ -44,6 +44,21 @@ function scrollToHash(hash) {
     }
 }
 
+function isHomesitePath() {
+    return location.pathname.includes('homesite');
+}
+
+/** Rester sur /homesite : un #apps ne doit pas être pris pour un retour vers /. */
+function stayOnHomesiteHistory() {
+    if (!isHomesitePath()) {
+        return false;
+    }
+    if (location.hash) {
+        scrollToHash(location.hash);
+    }
+    return true;
+}
+
 async function fetchHomesitePartial() {
     const res = await fetch(`${homesiteUrl()}?partial=1`, {
         headers: PARTIAL_HEADER,
@@ -83,6 +98,46 @@ function bindHomesiteInteractions(root) {
             window.location.assign(homeUrl());
         });
     });
+
+    bindHomesiteFx(root);
+    bindHomesiteHashLinks(root);
+}
+
+function bindHomesiteHashLinks(root) {
+    root.querySelectorAll('a[href^="#"]').forEach((el) => {
+        if (el.dataset.homesiteHashBound === '1') {
+            return;
+        }
+        el.dataset.homesiteHashBound = '1';
+        el.addEventListener('click', (event) => {
+            const hash = el.getAttribute('href') || '';
+            const id = hash.replace(/^#/, '');
+            if (!id || !document.getElementById(id)) {
+                return;
+            }
+            event.preventDefault();
+            if (location.hash !== `#${id}`) {
+                history.pushState({ homesite: true }, '', homesiteUrl(id));
+            }
+            scrollToHash(hash);
+        });
+    });
+}
+
+/** Chaque zone décorative ne tourne que lorsqu’elle est visible : couche composite isolée. */
+function bindHomesiteFx(root) {
+    const zones = root.querySelectorAll('.homesite-apps-stage, .homesite-reveal, .homesite-partner__card');
+    if (!zones.length || typeof IntersectionObserver === 'undefined' || prefersReducedMotion()) {
+        return;
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            entry.target.classList.toggle('homesite-fx-off', !entry.isIntersecting);
+        });
+    }, { rootMargin: '160px 0px' });
+
+    zones.forEach((zone) => observer.observe(zone));
 }
 
 function swapTopNavForHomesite() {
@@ -245,7 +300,10 @@ function initGateFromHome() {
     );
 
     window.addEventListener('popstate', () => {
-        if (document.body.classList.contains('homesite-page') || location.pathname.includes('homesite')) {
+        if (stayOnHomesiteHistory()) {
+            return;
+        }
+        if (document.body.classList.contains('homesite-page')) {
             window.location.assign(homeUrl());
         }
     });
@@ -262,6 +320,9 @@ function initHomesitePage() {
     }
 
     window.addEventListener('popstate', () => {
+        if (stayOnHomesiteHistory()) {
+            return;
+        }
         window.location.assign(homeUrl());
     });
 }

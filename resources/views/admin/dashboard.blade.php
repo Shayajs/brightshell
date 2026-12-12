@@ -11,6 +11,33 @@
 
 @section('content')
     <div class="space-y-8">
+        @php
+            $inboxContacts = \App\Support\AdminInbox::count('contacts');
+            $inboxBookings = \App\Support\AdminInbox::count('bookings');
+        @endphp
+        @if ($inboxContacts + $inboxBookings > 0)
+            <section class="grid gap-3 sm:grid-cols-2" aria-label="À traiter">
+                @if ($inboxBookings > 0)
+                    <a href="{{ route('admin.appointment-bookings.index') }}" class="flex items-center justify-between gap-4 rounded-2xl border border-amber-500/30 bg-amber-500/10 px-5 py-4 transition hover:bg-amber-500/15">
+                        <span>
+                            <span class="block text-[10px] font-semibold uppercase tracking-wider text-amber-300/80">À traiter</span>
+                            <span class="mt-0.5 block font-display text-lg font-bold text-white">{{ $inboxBookings }} demande(s) de rendez-vous</span>
+                        </span>
+                        <span class="text-sm font-semibold text-amber-300">Répondre →</span>
+                    </a>
+                @endif
+                @if ($inboxContacts > 0)
+                    <a href="{{ route('admin.contact-messages.index', ['status' => \App\Models\ContactMessage::STATUS_OPEN]) }}" class="flex items-center justify-between gap-4 rounded-2xl border border-indigo-500/30 bg-indigo-500/10 px-5 py-4 transition hover:bg-indigo-500/15">
+                        <span>
+                            <span class="block text-[10px] font-semibold uppercase tracking-wider text-indigo-300/80">À traiter</span>
+                            <span class="mt-0.5 block font-display text-lg font-bold text-white">{{ $inboxContacts }} message(s) non lu(s)</span>
+                        </span>
+                        <span class="text-sm font-semibold text-indigo-300">Lire →</span>
+                    </a>
+                @endif
+            </section>
+        @endif
+
         <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div class="min-w-0">
                 <h1 class="font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">

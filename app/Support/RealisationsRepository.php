@@ -8,11 +8,16 @@ use Illuminate\Support\Str;
 
 class RealisationsRepository
 {
+    /** Données éditées via l’admin (non versionnées) : un git pull ne les écrase jamais. */
     private string $path;
+
+    /** Contenu par défaut versionné, utilisé tant que l’admin n’a rien enregistré. */
+    private string $seedPath;
 
     public function __construct()
     {
-        $this->path = resource_path('data/realisations.json');
+        $this->path = storage_path('app/realisations.json');
+        $this->seedPath = resource_path('data/realisations.json');
     }
 
     public function all(): array
@@ -109,11 +114,13 @@ class RealisationsRepository
 
     public function load(): array
     {
-        if (! File::exists($this->path)) {
+        $source = File::exists($this->path) ? $this->path : $this->seedPath;
+
+        if (! File::exists($source)) {
             return ['websites' => [], 'personal' => []];
         }
 
-        $raw = File::get($this->path);
+        $raw = File::get($source);
         $data = json_decode($raw, true);
 
         return is_array($data) ? $data : ['websites' => [], 'personal' => []];

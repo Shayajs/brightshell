@@ -7,12 +7,11 @@ use App\Mail\AppointmentRequested;
 use App\Models\AppointmentBooking;
 use App\Models\AppointmentBusyBlock;
 use App\Models\AppointmentSlot;
+use App\Support\AdminNotifier;
 use App\Support\AvailabilityService;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
 
 class AppointmentController extends Controller
 {
@@ -99,17 +98,11 @@ class AppointmentController extends Controller
                 ->with('error', 'Ce créneau n’est plus disponible. Choisissez-en un autre.');
         }
 
-        try {
-            $recipient = (string) (config('brightshell.contact_recipient') ?: config('mail.from.address'));
-            if ($recipient !== '') {
-                Mail::to($recipient)->send(new AppointmentRequested($booking));
-            }
-        } catch (\Throwable $e) {
-            Log::warning('appointment.mail_failed', [
-                'booking_id' => $booking->id,
-                'error' => $e->getMessage(),
-            ]);
-        }
+        AdminNotifier::send(
+            new AppointmentRequested($booking),
+            'appointment.mail_failed',
+            ['booking_id' => $booking->id],
+        );
 
         return redirect()
             ->route('agenda.index')

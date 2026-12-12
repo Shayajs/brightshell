@@ -81,35 +81,42 @@
     </script>
 @endpush
 
-@extends('layouts.app')
+@extends('layouts.app', ['bodyClass' => 'cv-page vitrine-top-chrome'])
 
 @php
     $backgroundMinimal = true;
     $mainClass = 'cv-main';
+    $showNavLinks = true;
+    $showScrollIndicator = false;
 @endphp
 
+@section('top-nav-links')
+    <li><a href="{{ route('home') }}">Accueil</a></li>
+    <li><a href="{{ route('homesite') }}#apps">Apps</a></li>
+    <li><a href="{{ route('homesite') }}#realisations">Réalisations</a></li>
+    <li><a href="{{ route('cv') }}" aria-current="page">CV</a></li>
+    <li><a href="{{ route('contact') }}" class="nav-link-btn nav-link-btn--primary">Contact</a></li>
+@endsection
+
 @section('content')
-    <h1 class="cv-title clipped">CV & Contact</h1>
-
-    <!-- Resume Section -->
-    <section class="cv-resume-section" id="resume-section">
-        <div class="cv-resume-text" id="resume-text">
-            {{ $contact['resume_profil'] ?? '' }}
+    <header class="cv-hero">
+        <div class="cv-hero__copy">
+            <p class="cv-kicker">CV</p>
+            <h1 class="cv-title">Lucas Espinar</h1>
+            <p class="cv-hero__role">Développeur full stack · BrightShell</p>
+            <p class="cv-resume-text" id="resume-text">{{ $contact['resume_profil'] ?? '' }}</p>
+            <a class="cv-cta" href="#contact-section">Contact</a>
         </div>
-    </section>
-
-    <!-- Photo Section -->
-    <section class="cv-photo-section">
-        <div class="cv-photo-container">
+        <figure class="cv-photo-container">
             <img src="{{ $cvPhotoUrl }}"
-                 alt="Lucas ESPINAR - Développeur Full Stack BrightShell - Photo de profil professionnel"
+                 alt="Lucas ESPINAR — développeur full stack, BrightShell"
                  class="cv-photo"
                  width="440"
                  height="440"
                  decoding="async"
                  fetchpriority="high">
-        </div>
-    </section>
+        </figure>
+    </header>
 
     <!-- Experience and Diplomes Timeline Container -->
     <div class="cv-timeline-container">
@@ -155,9 +162,4 @@
         <h2 class="cv-section-title">Références</h2>
         @include('partials.cv.references')
     </section>
-@endsection
-
-@section('bottom-nav')
-    <a href="{{ route('homesite') }}#realisations" class="bottom-link">Réalisations</a>
-    <a href="{{ route('home') }}" class="bottom-link">Accueil</a>
 @endsection

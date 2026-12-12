@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AdminAuditLogsController;
 use App\Http\Controllers\Admin\AdminOutboundApiWidgetsController;
 use App\Http\Controllers\Admin\ApiManagerController;
+use App\Http\Controllers\Admin\AppointmentBookingsController;
 use App\Http\Controllers\Admin\AppointmentBusyBlocksController;
 use App\Http\Controllers\Admin\AppointmentSlotsController;
 use App\Http\Controllers\Admin\AvailabilitySettingsController;
@@ -205,6 +206,8 @@ Route::prefix('projets')->group(function (): void {
 
 Route::prefix('agenda')->group(function (): void {
     Route::get('/', [AgendaController::class, 'manage'])->name('agenda.manage');
+    Route::get('/demandes', [AppointmentBookingsController::class, 'index'])->name('admin.appointment-bookings.index');
+    Route::patch('/demandes/{booking}', [AppointmentBookingsController::class, 'update'])->name('admin.appointment-bookings.update');
     Route::post('/creneaux', [AppointmentSlotsController::class, 'store'])->name('agenda.slots.store');
     Route::patch('/creneaux/{slot}', [AppointmentSlotsController::class, 'update'])->name('agenda.slots.update');
     Route::delete('/creneaux/{slot}', [AppointmentSlotsController::class, 'destroy'])->name('agenda.slots.destroy');

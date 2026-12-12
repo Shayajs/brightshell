@@ -5,12 +5,13 @@
 
 @if ($adminZoneKey === null)
     @include('layouts.partials.nav-section', ['label' => 'Espaces'])
-    @foreach ($adminZones as $zone)
+    @foreach ($adminZones as $zoneKey => $zone)
         @include('layouts.partials.nav-item', [
             'href' => route($zone['home']),
             'active' => false,
             'label' => $zone['label'],
             'icon' => $zone['icon'],
+            'badge' => \App\Support\AdminZones::zoneBadge($zoneKey),
         ])
     @endforeach
 @else

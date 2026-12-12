@@ -13,90 +13,94 @@
         <table cellpadding="0" cellspacing="0" border="0" style="width:100%;font-size:0.9rem;color:#e4e4e7;">
             <tr>
                 <td style="padding:6px 0;color:#a1a1aa;width:140px;">De</td>
-                <td style="padding:6px 0;"><strong>{{ $message->fullName() }}</strong> &lt;<a href="mailto:{{ $message->email }}" style="color:#818cf8;text-decoration:none;">{{ $message->email }}</a>&gt;</td>
+                <td style="padding:6px 0;"><strong>{{ $contact->fullName() }}</strong> &lt;<a href="mailto:{{ $contact->email }}" style="color:#818cf8;text-decoration:none;">{{ $contact->email }}</a>&gt;</td>
             </tr>
-            @if ($message->phone)
+            @if ($contact->phone)
                 <tr>
                     <td style="padding:6px 0;color:#a1a1aa;">Téléphone</td>
-                    <td style="padding:6px 0;">{{ $message->phone }}</td>
+                    <td style="padding:6px 0;">{{ $contact->phone }}</td>
                 </tr>
             @endif
-            @if ($message->company)
+            @if ($contact->company)
                 <tr>
                     <td style="padding:6px 0;color:#a1a1aa;">Société</td>
-                    <td style="padding:6px 0;">{{ $message->company }}</td>
+                    <td style="padding:6px 0;">{{ $contact->company }}</td>
                 </tr>
             @endif
-            @if ($message->subject)
+            @if ($contact->subject)
                 <tr>
                     <td style="padding:6px 0;color:#a1a1aa;">Sujet</td>
-                    <td style="padding:6px 0;">{{ $message->subject }}</td>
+                    <td style="padding:6px 0;">{{ $contact->subject }}</td>
                 </tr>
             @endif
-            @if ($message->reference)
+            @if ($contact->reference)
                 <tr>
                     <td style="padding:6px 0;color:#a1a1aa;">Référence</td>
-                    <td style="padding:6px 0;">{{ $message->reference }}</td>
+                    <td style="padding:6px 0;">{{ $contact->reference }}</td>
                 </tr>
             @endif
-            @if ($message->project_title)
+            @if ($contact->project_title)
                 <tr>
                     <td style="padding:6px 0;color:#a1a1aa;">Titre du projet</td>
-                    <td style="padding:6px 0;"><strong>{{ $message->project_title }}</strong></td>
+                    <td style="padding:6px 0;"><strong>{{ $contact->project_title }}</strong></td>
                 </tr>
             @endif
-            @if ($message->project_kind)
+            @if ($contact->project_kind)
                 <tr>
                     <td style="padding:6px 0;color:#a1a1aa;">Type de projet</td>
-                    <td style="padding:6px 0;">{{ \App\Models\ContactMessage::projectKindChoices()[$message->project_kind] ?? $message->project_kind }}</td>
+                    <td style="padding:6px 0;">{{ \App\Models\ContactMessage::projectKindChoices()[$contact->project_kind] ?? $contact->project_kind }}</td>
                 </tr>
             @endif
-            @if ($message->budget_range)
+            @if ($contact->budget_range)
                 <tr>
                     <td style="padding:6px 0;color:#a1a1aa;">Budget</td>
-                    <td style="padding:6px 0;">{{ \App\Models\ContactMessage::budgetChoices()[$message->budget_range] ?? $message->budget_range }}</td>
+                    <td style="padding:6px 0;">{{ \App\Models\ContactMessage::budgetChoices()[$contact->budget_range] ?? $contact->budget_range }}</td>
                 </tr>
             @endif
-            @if ($message->deadline)
+            @if ($contact->deadline)
                 <tr>
                     <td style="padding:6px 0;color:#a1a1aa;">Délai souhaité</td>
-                    <td style="padding:6px 0;">{{ \App\Models\ContactMessage::deadlineChoices()[$message->deadline] ?? $message->deadline }}</td>
+                    <td style="padding:6px 0;">{{ \App\Models\ContactMessage::deadlineChoices()[$contact->deadline] ?? $contact->deadline }}</td>
                 </tr>
             @endif
-            @if ($message->user)
+            @if ($contact->user)
                 <tr>
                     <td style="padding:6px 0;color:#a1a1aa;">Compte</td>
-                    <td style="padding:6px 0;color:#a3e635;">Utilisateur connecté · #{{ $message->user_id }}</td>
+                    <td style="padding:6px 0;color:#a3e635;">Utilisateur connecté · #{{ $contact->user_id }}</td>
                 </tr>
             @endif
         </table>
 
         <hr style="border:0;border-top:1px solid #27272a;margin:18px 0;">
 
-        @if ($message->type === \App\Models\ContactMessage::TYPE_PROJECT && filled($message->body_html))
+        @if ($contact->type === \App\Models\ContactMessage::TYPE_PROJECT && filled($contact->body_html))
             <div style="background:#0c0c0f;border-radius:8px;padding:14px 16px;border:1px solid #27272a;color:#e4e4e7;font-size:0.92rem;">
-                {!! $message->body_html !!}
+                {!! $contact->body_html !!}
             </div>
         @else
-            <pre style="white-space:pre-wrap;word-wrap:break-word;background:#0c0c0f;border-radius:8px;padding:14px 16px;border:1px solid #27272a;color:#e4e4e7;font-family:inherit;font-size:0.92rem;margin:0;">{{ $message->body }}</pre>
+            <pre style="white-space:pre-wrap;word-wrap:break-word;background:#0c0c0f;border-radius:8px;padding:14px 16px;border:1px solid #27272a;color:#e4e4e7;font-family:inherit;font-size:0.92rem;margin:0;">{{ $contact->body }}</pre>
         @endif
 
-        @if ($message->attachments->isNotEmpty())
-            <h2 style="margin:20px 0 8px;font-size:0.95rem;color:#fafafa;">Pièces jointes ({{ $message->attachments->count() }})</h2>
+        @if ($contact->attachments->isNotEmpty())
+            <h2 style="margin:20px 0 8px;font-size:0.95rem;color:#fafafa;">Pièces jointes ({{ $contact->attachments->count() }})</h2>
             <ul style="margin:0;padding-left:18px;color:#a1a1aa;font-size:0.85rem;">
-                @foreach ($message->attachments as $attachment)
+                @foreach ($contact->attachments as $attachment)
                     <li style="margin:3px 0;">{{ $attachment->original_name }} <span style="color:#71717a;">— {{ $attachment->humanSize() }}</span></li>
                 @endforeach
             </ul>
             <p style="margin:8px 0 0;font-size:0.78rem;color:#71717a;">Téléchargez-les depuis l’admin BrightShell &gt; Messages de contact.</p>
         @endif
 
+        <p style="margin:18px 0 0;">
+            <a href="{{ route('admin.contact-messages.show', $contact) }}" style="display:inline-block;padding:10px 16px;border-radius:8px;background:#6366f1;color:#ffffff;font-weight:700;text-decoration:none;">Ouvrir dans l’admin</a>
+        </p>
+
         <hr style="border:0;border-top:1px solid #27272a;margin:18px 0;">
 
         <p style="margin:0;font-size:0.78rem;color:#71717a;">
-            Reçu le {{ $message->created_at->format('d/m/Y à H:i') }}
-            @if ($message->ip)
-                · IP {{ $message->ip }}
+            Reçu le {{ $contact->created_at->format('d/m/Y à H:i') }}
+            @if ($contact->ip)
+                · IP {{ $contact->ip }}
             @endif
         </p>
     </div>

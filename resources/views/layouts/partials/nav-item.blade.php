@@ -10,4 +10,7 @@
 >
     <svg class="h-4 w-4 shrink-0 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">{!! $icon !!}</svg>
     <span class="truncate">{{ $label }}</span>
+    @if (is_int($badge ?? null) && $badge > 0)
+        <span class="ml-auto inline-flex min-w-5 shrink-0 items-center justify-center rounded-full bg-amber-500 px-1.5 text-[10px] font-bold leading-5 text-zinc-950" aria-label="{{ $badge }} à traiter">{{ $badge > 99 ? '99+' : $badge }}</span>
+    @endif
 </a>

@@ -42,7 +42,7 @@ class ContactMessageReceived extends Mailable
             view: 'emails.contact-message',
             text: 'emails.contact-message-plain',
             with: [
-                'message' => $this->message,
+                'contact' => $this->message,
                 'typeLabel' => ContactMessage::typeLabel($this->message->type),
             ],
         );

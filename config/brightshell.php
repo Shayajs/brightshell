@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Middleware\EnsureUserCanAccessAdminPortal;
+
 return [
 
     /*
@@ -89,7 +91,7 @@ return [
             'domain_key' => 'admin_host',
             'url_key' => 'admin_url',
             'routes' => 'routes/portals/admin.php',
-            'middleware' => ['auth', 'verified', \App\Http\Middleware\EnsureUserCanAccessAdminPortal::class],
+            'middleware' => ['auth', 'verified', EnsureUserCanAccessAdminPortal::class],
             'mount' => 'web',
         ],
         'agenda' => [
@@ -118,7 +120,7 @@ return [
             'domain_key' => 'prospects_host',
             'url_key' => 'prospects_url',
             'routes' => 'routes/portals/prospects.php',
-            'middleware' => ['auth', 'verified', \App\Http\Middleware\EnsureUserCanAccessAdminPortal::class],
+            'middleware' => ['auth', 'verified', EnsureUserCanAccessAdminPortal::class],
             'mount' => 'web',
             'url_without_root' => 'empty',
         ],
@@ -251,6 +253,15 @@ return [
     |
     */
     'contact_recipient' => env('BRIGHTSHELL_CONTACT_RECIPIENT', env('MAIL_FROM_ADDRESS')),
+
+    /*
+    | Copies des notifications (contact + demandes de RDV), séparées par des virgules.
+    | Ex. adresse perso : BRIGHTSHELL_NOTIFY_COPY=moi@gmail.com
+    */
+    'notify_copy' => array_values(array_filter(array_map(
+        'trim',
+        explode(',', (string) env('BRIGHTSHELL_NOTIFY_COPY', ''))
+    ))),
 
     /*
     |--------------------------------------------------------------------------

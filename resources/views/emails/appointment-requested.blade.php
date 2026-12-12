@@ -34,6 +34,10 @@
             <pre style="white-space:pre-wrap;word-wrap:break-word;background:#0c0c0f;border-radius:8px;padding:14px 16px;border:1px solid #27272a;color:#e4e4e7;font-family:inherit;font-size:0.92rem;margin:0;">{{ $booking->message }}</pre>
         @endif
 
+        <p style="margin:18px 0 0;">
+            <a href="{{ route('admin.appointment-bookings.index') }}" style="display:inline-block;padding:10px 16px;border-radius:8px;background:#6366f1;color:#ffffff;font-weight:700;text-decoration:none;">Confirmer ou annuler dans l’admin</a>
+        </p>
+
         <hr style="border:0;border-top:1px solid #27272a;margin:18px 0;">
 
         <p style="margin:0;font-size:0.78rem;color:#71717a;">

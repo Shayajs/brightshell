@@ -6,12 +6,11 @@ use App\Http\Requests\StoreContactMessageRequest;
 use App\Mail\ContactMessageReceived;
 use App\Models\ContactMessage;
 use App\Services\MarkdownRenderer;
+use App\Support\AdminNotifier;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\View\View;
 
 class ContactController extends Controller
@@ -85,17 +84,11 @@ class ContactController extends Controller
             return $message;
         });
 
-        try {
-            $recipient = (string) (config('brightshell.contact_recipient') ?: config('mail.from.address'));
-            if ($recipient !== '') {
-                Mail::to($recipient)->send(new ContactMessageReceived($message->load('attachments')));
-            }
-        } catch (\Throwable $e) {
-            Log::warning('contact.mail_failed', [
-                'message_id' => $message->id,
-                'error' => $e->getMessage(),
-            ]);
-        }
+        AdminNotifier::send(
+            new ContactMessageReceived($message->load('attachments')),
+            'contact.mail_failed',
+            ['message_id' => $message->id],
+        );
 
         return redirect()
             ->route('contact')

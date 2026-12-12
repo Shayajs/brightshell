@@ -190,7 +190,7 @@ function transformH1ToClippedText(h1) {
 // Fonction pour remplacer tous les H1 par du texte clippé
 function replaceH1WithClippedText() {
     // Transformer tous les H1 existants SAUF ceux avec .realisations-title (géré par realisations.js)
-    document.querySelectorAll('h1:not([data-clipped="true"]):not(.realisations-title)').forEach(h1 => {
+    document.querySelectorAll('h1:not([data-clipped="true"]):not(.realisations-title, .cv-title)').forEach(h1 => {
         transformH1ToClippedText(h1);
     });
 }
@@ -201,12 +201,11 @@ function setupH1Observer() {
         mutations.forEach((mutation) => {
             mutation.addedNodes.forEach((node) => {
                 // Vérifier si le nœud ajouté est un H1
-                if (node.nodeType === 1 && node.tagName === 'H1') {
+                if (node.nodeType === 1 && node.tagName === 'H1' && !node.matches('.realisations-title, .cv-title')) {
                     transformH1ToClippedText(node);
                 }
-                // Vérifier aussi les H1 à l'intérieur du nœud ajouté SAUF .realisations-title
                 if (node.nodeType === 1 && node.querySelectorAll) {
-                    node.querySelectorAll('h1:not([data-clipped="true"]):not(.realisations-title)').forEach(h1 => {
+                    node.querySelectorAll('h1:not([data-clipped="true"]):not(.realisations-title, .cv-title)').forEach(h1 => {
                         transformH1ToClippedText(h1);
                     });
                 }

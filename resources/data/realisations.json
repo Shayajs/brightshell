@@ -2,36 +2,77 @@
     "websites": [
         {
             "id": "allotata",
-            "title": "allotata.fr",
+            "title": "Allo Tata",
             "url": "https://allotata.fr",
-            "description": "Allo Tata est la plateforme tout-en-un pour gérer votre agenda, votre clientèle, vos finances et bien plus encore. Conçue spécialement pour les micro-entreprises.",
-            "image": null,
-            "tags": ["PHP", "Laravel", "Gestion"],
+            "description": "Plateforme tout-en-un pour micro-entreprises : agenda, clientèle, facturation, site vitrine, messagerie et finances. Côté pro, un tableau de bord ; côté client, recherche, réservation de créneaux, messagerie et avis. Paiements Stripe, installable en PWA.",
+            "image": "img/realisations/allotata.webp",
+            "tags": ["Laravel 12", "Stripe", "PWA", "Tailwind"],
             "published": true,
             "order": 1
         },
         {
+            "id": "mymgd",
+            "title": "MyMGD",
+            "url": "https://mymgd.fr",
+            "description": "Plateforme membre du Ministère de Guérison et de Délivrance : portail SSO multi-lieux, MGD TV (direct et replays), Echo (audio et visio), Béthel, Drive, Relais, et une suite d’applications installables sur Windows, Linux et Android.",
+            "image": "img/realisations/mymgd.webp",
+            "tags": ["Laravel", "Vue", "Android", "Bureau", "Streaming"],
+            "published": true,
+            "order": 2
+        },
+        {
+            "id": "lekairos",
+            "title": "LeKairos",
+            "url": "https://lekairos.com",
+            "description": "Écosystème multi-applications du ministère KAÏRO'S : vitrine, académie en ligne La Forge, forum, TV, boutique, paiements, agenda, messagerie, visioconférence et carte des lieux. Une seule connexion pour une vingtaine de services.",
+            "image": "img/realisations/lekairos.webp",
+            "tags": ["Multi-apps", "SSO", "Stripe", "LiveKit", "LMS"],
+            "published": true,
+            "order": 3
+        },
+        {
             "id": "takeoff",
-            "title": "takeoff.aeroclubmarcillacestuaire.fr",
+            "title": "Take Off",
             "url": "https://takeoff.aeroclubmarcillacestuaire.fr",
-            "description": "Gérer toute une flotte d'avions, de rendez-vous, de cours, de ressources, de l'aéroclub en gros.",
+            "description": "Plateforme de gestion de l’aéroclub ACME : rôles élève, instructeur et admin, plannings de vol, disponibilités, formations, messagerie interne et service mail dédié.",
             "image": null,
             "tags": ["PHP", "JavaScript", "MySQL"],
             "published": true,
-            "order": 2
+            "order": 4
         },
         {
             "id": "lotixam",
             "title": "Lotixam",
             "url": "https://lotixam.fr",
-            "description": "Site de relation client entre Lotixam SAS et les clients, ce n'est pas juste un site vitrine, c'est une plateforme entière de gestion de bien.",
-            "image": null,
-            "tags": ["PHP", "Symfony", "PostgreSQL"],
+            "description": "Investisseur immobilier professionnel : site public, espace client, achats, ventes, investisseurs et blog. Une plateforme de gestion de biens, pas une simple vitrine.",
+            "image": "img/realisations/lotixam.webp",
+            "tags": ["Laravel", "Espace client", "Immobilier"],
             "published": true,
-            "order": 3
+            "order": 5
+        },
+        {
+            "id": "caesura",
+            "title": "Cæsura",
+            "url": "https://caesura.fr",
+            "description": "Portfolio et espace client d’une photographe sportive et monteuse vidéo : réalisations, prestations, suivi de projets multi-clients, devis, livrables et visionneuse externe partageable.",
+            "image": "img/realisations/caesura.webp",
+            "tags": ["Laravel", "Portfolio", "Espace client"],
+            "published": true,
+            "order": 6
         }
     ],
     "personal": [
+        {
+            "id": "harkenvox",
+            "title": "Harkenvox",
+            "description": "Application PC et mobile pour travailler à la voix — documents, mails, idées, web — sans regarder l’écran. Trois modes : vue, hybride, aveugle. En construction.",
+            "demo_url": "",
+            "preview_id": "",
+            "image": null,
+            "tags": ["Voix", "PC + mobile", "Accessibilité", "i18n"],
+            "published": true,
+            "order": 1
+        },
         {
             "id": "clipped",
             "title": "Clipped",
@@ -41,7 +82,7 @@
             "image": null,
             "tags": ["JavaScript", "CSS", "SVG", "Performance", "UX"],
             "published": true,
-            "order": 1
+            "order": 2
         }
     ]
 }

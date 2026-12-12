@@ -1,41 +1,43 @@
 [{{ $typeLabel }}] Nouveau message de contact
 
-De     : {{ $message->fullName() }} <{{ $message->email }}>
-@if ($message->phone)
-Téléphone : {{ $message->phone }}
+De     : {{ $contact->fullName() }} <{{ $contact->email }}>
+@if ($contact->phone)
+Téléphone : {{ $contact->phone }}
 @endif
-@if ($message->company)
-Société : {{ $message->company }}
+@if ($contact->company)
+Société : {{ $contact->company }}
 @endif
-@if ($message->subject)
-Sujet  : {{ $message->subject }}
+@if ($contact->subject)
+Sujet  : {{ $contact->subject }}
 @endif
-@if ($message->reference)
-Référence : {{ $message->reference }}
+@if ($contact->reference)
+Référence : {{ $contact->reference }}
 @endif
-@if ($message->project_title)
-Titre  : {{ $message->project_title }}
+@if ($contact->project_title)
+Titre  : {{ $contact->project_title }}
 @endif
-@if ($message->project_kind)
-Type   : {{ \App\Models\ContactMessage::projectKindChoices()[$message->project_kind] ?? $message->project_kind }}
+@if ($contact->project_kind)
+Type   : {{ \App\Models\ContactMessage::projectKindChoices()[$contact->project_kind] ?? $contact->project_kind }}
 @endif
-@if ($message->budget_range)
-Budget : {{ \App\Models\ContactMessage::budgetChoices()[$message->budget_range] ?? $message->budget_range }}
+@if ($contact->budget_range)
+Budget : {{ \App\Models\ContactMessage::budgetChoices()[$contact->budget_range] ?? $contact->budget_range }}
 @endif
-@if ($message->deadline)
-Délai  : {{ \App\Models\ContactMessage::deadlineChoices()[$message->deadline] ?? $message->deadline }}
+@if ($contact->deadline)
+Délai  : {{ \App\Models\ContactMessage::deadlineChoices()[$contact->deadline] ?? $contact->deadline }}
 @endif
 
 ------------------------------------------------------------
-{{ $message->body }}
+{{ $contact->body }}
 ------------------------------------------------------------
 
-@if ($message->attachments->isNotEmpty())
-Pièces jointes ({{ $message->attachments->count() }}) :
-@foreach ($message->attachments as $attachment)
+@if ($contact->attachments->isNotEmpty())
+Pièces jointes ({{ $contact->attachments->count() }}) :
+@foreach ($contact->attachments as $attachment)
 - {{ $attachment->original_name }} ({{ $attachment->humanSize() }})
 @endforeach
 À récupérer depuis l’admin BrightShell.
 
 @endif
-Reçu le {{ $message->created_at->format('d/m/Y à H:i') }}@if ($message->ip) — IP {{ $message->ip }}@endif
+Admin : {{ route('admin.contact-messages.show', $contact) }}
+
+Reçu le {{ $contact->created_at->format('d/m/Y à H:i') }}@if ($contact->ip) — IP {{ $contact->ip }}@endif
