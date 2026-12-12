@@ -72,9 +72,22 @@
             <div class="nav-logo">
                 <a
                     href="{{ route('home') }}"
+                    class="nav-logo__link"
                     style="color: inherit; text-decoration: none;"
                     @if(str_contains((string) ($bodyClass ?? ''), 'homesite-page')) data-homesite-back @endif
-                >BRIGHTSHELL</a>
+                >
+                    <span
+                        class="nav-logo-mark"
+                        style="--logo-url: url('{{ BrightshellBrand::siteLogoUrl() }}')"
+                        aria-hidden="true"
+                    >
+                        <span class="main-logo-bloom"></span>
+                        <span class="main-logo-depth"></span>
+                        <span class="main-logo-lit"></span>
+                        <span class="main-logo-sheen"></span>
+                    </span>
+                    <span class="nav-logo__text">BRIGHTSHELL</span>
+                </a>
             </div>
             @if(isset($showNavLinks) && $showNavLinks)
             <ul class="nav-links" data-site-top-nav-links>

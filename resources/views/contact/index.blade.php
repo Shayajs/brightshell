@@ -24,6 +24,10 @@
 
 @section('auth_panel_class', $panelClass)
 
+@section('auth_aside')
+    @include('contact.partials.aside')
+@endsection
+
 @section('content')
     <a href="{{ BrightshellDomain::publicSiteUrl() }}" class="auth-back-link">← Retour au site</a>
 

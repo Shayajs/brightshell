@@ -31,6 +31,7 @@
     </header>
 
     <div class="auth-shell__layout">
+        @yield('auth_aside')
         <div class="auth-shell__panel @yield('auth_panel_class')">
             @yield('content')
         </div>
