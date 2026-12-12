@@ -1,77 +1,15 @@
 // Smooth animations and interactions
 import { createClippedText } from './clipped-text-common.js';
 
-/** Curseur rond + menu contextuel : réservé à la page d’accueil (.home-vitrine) */
-function initHomeVitrineCursor() {
+/**
+ * Menu contextuel garde uniquement.
+ * Curseur : CSS natif (couleur site) — pas de DOM / rAF / Worker
+ * (un Worker ne peut pas peindre le curseur OS/DOM).
+ */
+function initHomeVitrineContextMenu() {
     if (!document.body.classList.contains('home-vitrine')) {
         return;
     }
-
-    const customCursor = document.createElement('div');
-    customCursor.className = 'custom-cursor';
-    document.body.appendChild(customCursor);
-
-    let lastMouseX = 0;
-    let lastMouseY = 0;
-    let lastMouseTime = Date.now();
-    let fastMoveStartTime = null;
-    let fastMoveTimer = null;
-    const FAST_MOVE_THRESHOLD = 100;
-    const FAST_MOVE_DURATION = 1500;
-
-    document.addEventListener('mousemove', (e) => {
-        const currentTime = Date.now();
-        const timeDelta = currentTime - lastMouseTime;
-
-        const distance = Math.sqrt(
-            Math.pow(e.clientX - lastMouseX, 2) +
-            Math.pow(e.clientY - lastMouseY, 2)
-        );
-
-        const speed = timeDelta > 0 ? (distance / timeDelta) * 1000 : 0;
-
-        customCursor.style.left = e.clientX + 'px';
-        customCursor.style.top = e.clientY + 'px';
-
-        if (speed > FAST_MOVE_THRESHOLD) {
-            if (fastMoveStartTime === null) {
-                fastMoveStartTime = currentTime;
-            }
-
-            if (currentTime - fastMoveStartTime >= FAST_MOVE_DURATION) {
-                customCursor.classList.add('fast-moving');
-            }
-
-            if (fastMoveTimer) {
-                clearTimeout(fastMoveTimer);
-            }
-        } else {
-            fastMoveStartTime = null;
-
-            if (fastMoveTimer) {
-                clearTimeout(fastMoveTimer);
-            }
-            fastMoveTimer = setTimeout(() => {
-                customCursor.classList.remove('fast-moving');
-            }, 200);
-        }
-
-        lastMouseX = e.clientX;
-        lastMouseY = e.clientY;
-        lastMouseTime = currentTime;
-    });
-
-    document.addEventListener('mousedown', (e) => {
-        if (e.button === 0) {
-            customCursor.classList.add('clicking');
-        } else if (e.button === 2) {
-            customCursor.classList.add('right-clicking');
-        }
-    });
-
-    document.addEventListener('mouseup', () => {
-        customCursor.classList.remove('clicking', 'right-clicking');
-    });
 
     const contextMenu = document.createElement('div');
     contextMenu.className = 'context-menu';
@@ -90,10 +28,6 @@ function initHomeVitrineCursor() {
     <div class="context-menu-item" data-action="contact">
         <span>CV</span>
     </div>
-    <div class="context-menu-separator"></div>
-    <div class="context-menu-item" data-action="bonus">
-        <span>Bonus</span>
-    </div>
 `;
     document.body.appendChild(contextMenu);
 
@@ -101,7 +35,7 @@ function initHomeVitrineCursor() {
         e.preventDefault();
 
         const labelEl = contextMenu.querySelector('.context-menu-account-label');
-        if (labelEl && document.body) {
+        if (labelEl) {
             const authed = document.body.dataset.brightshellAuthed === '1';
             const userName = document.body.dataset.brightshellUserName || '';
             labelEl.textContent = authed && userName
@@ -111,20 +45,19 @@ function initHomeVitrineCursor() {
 
         const x = e.clientX;
         const y = e.clientY;
-
-        contextMenu.style.left = x + 'px';
-        contextMenu.style.top = y + 'px';
+        contextMenu.style.left = `${x}px`;
+        contextMenu.style.top = `${y}px`;
         contextMenu.classList.add('active');
 
-        setTimeout(() => {
+        requestAnimationFrame(() => {
             const rect = contextMenu.getBoundingClientRect();
             if (rect.right > window.innerWidth) {
-                contextMenu.style.left = (x - rect.width) + 'px';
+                contextMenu.style.left = `${x - rect.width}px`;
             }
             if (rect.bottom > window.innerHeight) {
-                contextMenu.style.top = (y - rect.height) + 'px';
+                contextMenu.style.top = `${y - rect.height}px`;
             }
-        }, 0);
+        });
     });
 
     document.addEventListener('click', (e) => {
@@ -135,117 +68,36 @@ function initHomeVitrineCursor() {
 
     contextMenu.addEventListener('click', (e) => {
         const action = e.target.closest('.context-menu-item')?.dataset.action;
-
-        if (action) {
-            contextMenu.classList.remove('active');
-
-            switch (action) {
-                case 'home':
-                    window.location.href = '/';
-                    break;
-                case 'account': {
-                    const authed = document.body?.dataset.brightshellAuthed === '1';
-                    const loginUrl = document.body?.dataset.brightshellLoginUrl || '/login';
-                    const spaceUrl = document.body?.dataset.brightshellSpaceUrl || '/';
-                    window.location.href = authed ? spaceUrl : loginUrl;
-                    break;
-                }
-                case 'realisations':
-                    window.location.href = '/realisations';
-                    break;
-                case 'contact':
-                    window.location.href = '/cv';
-                    break;
-                case 'bonus':
-                    console.log('Bonus - À venir !');
-                    break;
-            }
+        if (!action) {
+            return;
         }
-    });
 
-    const interactiveElements = document.querySelectorAll('a, button, [role="button"], input[type="button"], input[type="submit"]');
+        contextMenu.classList.remove('active');
 
-    interactiveElements.forEach((element) => {
-        element.addEventListener('mouseenter', () => {
-            customCursor.classList.add('hovering');
-        });
-
-        element.addEventListener('mouseleave', () => {
-            customCursor.classList.remove('hovering');
-        });
-    });
-
-    const observer = new MutationObserver((mutations) => {
-        mutations.forEach((mutation) => {
-            mutation.addedNodes.forEach((node) => {
-                if (node.nodeType === 1) {
-                    const newInteractiveElements = node.querySelectorAll
-                        ? node.querySelectorAll('a, button, [role="button"], input[type="button"], input[type="submit"]')
-                        : [];
-                    newInteractiveElements.forEach((element) => {
-                        element.addEventListener('mouseenter', () => {
-                            customCursor.classList.add('hovering');
-                        });
-                        element.addEventListener('mouseleave', () => {
-                            customCursor.classList.remove('hovering');
-                        });
-                    });
-
-                    if (node.matches && node.matches('a, button, [role="button"], input[type="button"], input[type="submit"]')) {
-                        node.addEventListener('mouseenter', () => {
-                            customCursor.classList.add('hovering');
-                        });
-                        node.addEventListener('mouseleave', () => {
-                            customCursor.classList.remove('hovering');
-                        });
-                    }
-                }
-            });
-        });
-    });
-
-    observer.observe(document.body, {
-        childList: true,
-        subtree: true,
-    });
-
-    document.addEventListener('mouseleave', () => {
-        customCursor.style.opacity = '0';
-    });
-
-    document.addEventListener('mouseenter', () => {
-        customCursor.style.opacity = '1';
+        switch (action) {
+            case 'home':
+                window.location.href = document.body?.dataset?.brightshellHomeUrl || '/';
+                break;
+            case 'account': {
+                const authed = document.body?.dataset.brightshellAuthed === '1';
+                const loginUrl = document.body?.dataset.brightshellLoginUrl || '/login';
+                const spaceUrl = document.body?.dataset.brightshellSpaceUrl || '/';
+                window.location.href = authed ? spaceUrl : loginUrl;
+                break;
+            }
+            case 'realisations':
+                window.location.href = `${document.body?.dataset?.brightshellHomesiteUrl || '/homesite'}#realisations`;
+                break;
+            case 'contact':
+                window.location.href = document.body?.dataset?.brightshellCvUrl || '/cv';
+                break;
+            default:
+                break;
+        }
     });
 }
 
-initHomeVitrineCursor();
-
-// Cursor follow effect for decorative elements
-document.addEventListener('mousemove', (e) => {
-    const circles = document.querySelectorAll('.circle');
-    const mouseX = e.clientX;
-    const mouseY = e.clientY;
-
-    circles.forEach((circle, index) => {
-        const speed = (index + 1) * 0.5;
-        const x = (mouseX * speed) / 500;
-        const y = (mouseY * speed) / 500;
-
-        circle.style.transform = `translate(${x}px, ${y}px)`;
-    });
-});
-
-// Add parallax effect to logo on scroll
-window.addEventListener('scroll', () => {
-    const scrolled = window.pageYOffset;
-    const logo = document.querySelector('.logo-container');
-    const brandName = document.querySelector('.brand-name');
-
-    if (logo && brandName) {
-        logo.style.transform = `translateY(${scrolled * 0.5}px)`;
-        brandName.style.transform = `translateY(${scrolled * 0.3}px)`;
-    }
-});
+initHomeVitrineContextMenu();
 
 // Smooth scroll for navigation links
 document.querySelectorAll('a[href^="#"]').forEach(anchor => {
@@ -416,20 +268,15 @@ function replaceBrandNameWithClippedText() {
         clippedSVG.style.maxWidth = '1400px';
         clippedSVG.style.height = 'auto';
         clippedSVG.style.display = 'block';
-        clippedSVG.style.margin = '0 auto'; // Centrer horizontalement
-        clippedSVG.style.filter = 'brightness(1.05) drop-shadow(0 0 30px rgba(208, 223, 240, 0.2))';
-        clippedSVG.style.animation = 'brandGlow 4s ease-in-out infinite';
-        clippedSVG.style.transition = 'transform 0.4s ease';
+        clippedSVG.style.margin = '0 auto';
+        clippedSVG.style.transition = 'transform 0.35s ease';
 
-        // Ajouter l'effet hover
         clippedSVG.addEventListener('mouseenter', () => {
             clippedSVG.style.transform = 'scale(1.02)';
-            clippedSVG.style.filter = 'brightness(1.1) drop-shadow(0 0 40px rgba(208, 223, 240, 0.3))';
         });
 
         clippedSVG.addEventListener('mouseleave', () => {
             clippedSVG.style.transform = 'scale(1)';
-            clippedSVG.style.filter = 'brightness(1.05) drop-shadow(0 0 30px rgba(208, 223, 240, 0.2))';
         });
 
         brandNameContainer.appendChild(clippedSVG);

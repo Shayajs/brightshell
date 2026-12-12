@@ -174,7 +174,12 @@
                             </div>
                         </li>
                     @empty
-                        <li class="px-5 py-8 text-center text-sm text-zinc-500">Aucun compte pour l’instant.</li>
+                        <li class="px-5 py-6">
+                            @include('layouts.partials.empty-state', [
+                                'title' => 'Aucun compte',
+                                'text' => 'Aucun compte pour l’instant.',
+                            ])
+                        </li>
                     @endforelse
                 </ul>
             </section>

@@ -1,4 +1,5 @@
-const DPR_CAP = 2;
+/** DPR plafonné : aurora déjà soft ; 1.5 suffit et allège le worker */
+const DPR_CAP = 1.5;
 
 function getDimensions() {
     const dpr = Math.min(window.devicePixelRatio || 1, DPR_CAP);

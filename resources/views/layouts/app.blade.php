@@ -36,6 +36,11 @@
     data-brightshell-user-name="{{ auth()->check() ? e(auth()->user()->greetingFirstName() ?: auth()->user()->name) : '' }}"
     data-brightshell-login-url="{{ $brightshellLoginUrl }}"
     data-brightshell-space-url="{{ $brightshellSpaceUrl }}"
+    data-brightshell-cv-url="{{ route('cv') }}"
+    data-brightshell-contact-url="{{ route('contact') }}"
+    data-brightshell-homesite-url="{{ route('homesite') }}"
+    data-brightshell-home-url="{{ route('home') }}"
+    data-brightshell-agenda-url="{{ route('agenda.index') }}"
 >
     @if(isset($backgroundMinimal) && $backgroundMinimal)
         <!-- Background minimal -->
@@ -63,35 +68,37 @@
 
     <!-- Top Navigation (classe dédiée : évite d’écraser .portal-nav dans app.css) -->
     @unless(isset($hideTopNav) && $hideTopNav)
-        <nav class="site-top-nav" aria-label="Navigation principale">
+        <nav class="site-top-nav" aria-label="Navigation principale" data-site-top-nav>
             <div class="nav-logo">
-                <a href="{{ route('quesako.index') }}" style="color: inherit; text-decoration: none;" data-transition-link>BRIGHTSHELL</a>
-                @if(($bodyClass ?? '') === 'home-vitrine')
-                    <a href="{{ route('quesako.index') }}" class="home-nav-quesako-arrow" aria-label="Aller vers Quesako" data-transition-link>
-                        <span class="home-nav-quesako-arrow__shaft"></span>
-                        <span class="home-nav-quesako-arrow__head"></span>
-                    </a>
-                @endif
+                <a
+                    href="{{ route('home') }}"
+                    style="color: inherit; text-decoration: none;"
+                    @if(str_contains((string) ($bodyClass ?? ''), 'homesite-page')) data-homesite-back @endif
+                >BRIGHTSHELL</a>
             </div>
             @if(isset($showNavLinks) && $showNavLinks)
-            <ul class="nav-links">
-                <li>
-                    <a href="{{ route('contact') }}">Contact</a>
-                </li>
-                @auth
+            <ul class="nav-links" data-site-top-nav-links>
+                @hasSection('top-nav-links')
+                    @yield('top-nav-links')
+                @else
                     <li>
+                        <a href="{{ route('contact') }}">Contact</a>
+                    </li>
+                @endif
+                @auth
+                    <li data-nav-auth>
                         <a href="{{ $brightshellSpaceUrl }}">
                             {{ auth()->user()->greetingFirstName() ?: auth()->user()->name }}
                         </a>
                     </li>
-                    <li>
+                    <li data-nav-auth>
                         <form class="nav-logout-form" method="POST" action="{{ route('logout') }}">
                             @csrf
                             <button type="submit">Déconnexion</button>
                         </form>
                     </li>
                 @else
-                    <li>
+                    <li data-nav-auth>
                         <a href="{{ $brightshellLoginUrl }}">Connexion · Inscription</a>
                     </li>
                 @endauth
@@ -105,7 +112,7 @@
         @yield('content')
     </main>
 
-    <!-- Bottom Navigation -->
+    <!-- Bottom Navigation (legacy CV / Quesako — masquée sur vitrine-top-chrome) -->
     <div class="bottom-nav">
         @yield('bottom-nav')
     </div>

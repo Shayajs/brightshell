@@ -1,17 +1,68 @@
-<div>
-    <label for="{{ $name }}" class="block text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-500">
-        {{ $label }}
+@php
+    $fieldType = $type ?? 'text';
+    $isSelect = $fieldType === 'select';
+    $isTextarea = $fieldType === 'textarea';
+    $isCheckbox = $fieldType === 'checkbox';
+    $inputId = $id ?? $name;
+@endphp
+
+@if ($isCheckbox)
+    <label class="bs-check mt-2" for="{{ $inputId }}">
+        <input
+            id="{{ $inputId }}"
+            type="checkbox"
+            name="{{ $name }}"
+            value="{{ $value ?? '1' }}"
+            @checked(old($name, $checked ?? false))
+            @if(!empty($required)) required @endif
+        >
+        <span>{{ $label }}</span>
     </label>
-    <input
-        id="{{ $name }}"
-        type="{{ $type ?? 'text' }}"
-        name="{{ $name }}"
-        value="{{ $value ?? '' }}"
-        @if(!empty($required)) required @endif
-        placeholder="{{ $placeholder ?? '' }}"
-        class="mt-2 w-full rounded-lg border border-zinc-700 bg-zinc-950/80 px-3.5 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-indigo-500/50 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 @error($name) border-red-500/60 @enderror"
-    >
     @error($name)
         <p class="mt-1.5 text-xs text-red-400">{{ $message }}</p>
     @enderror
-</div>
+@else
+    <div>
+        <label for="{{ $inputId }}" class="bs-label">
+            {{ $label }}
+        </label>
+
+        @if ($isSelect)
+            <select
+                id="{{ $inputId }}"
+                name="{{ $name }}"
+                @if(!empty($required)) required @endif
+                class="bs-input bs-input--select @error($name) bs-input--error @enderror"
+            >
+                @foreach (($options ?? []) as $optionValue => $optionLabel)
+                    <option value="{{ $optionValue }}" @selected((string) old($name, $value ?? '') === (string) $optionValue)>
+                        {{ $optionLabel }}
+                    </option>
+                @endforeach
+            </select>
+        @elseif ($isTextarea)
+            <textarea
+                id="{{ $inputId }}"
+                name="{{ $name }}"
+                rows="{{ $rows ?? 4 }}"
+                @if(!empty($required)) required @endif
+                placeholder="{{ $placeholder ?? '' }}"
+                class="bs-input @error($name) bs-input--error @enderror"
+            >{{ old($name, $value ?? '') }}</textarea>
+        @else
+            <input
+                id="{{ $inputId }}"
+                type="{{ $fieldType }}"
+                name="{{ $name }}"
+                value="{{ old($name, $value ?? '') }}"
+                @if(!empty($required)) required @endif
+                placeholder="{{ $placeholder ?? '' }}"
+                class="bs-input @error($name) bs-input--error @enderror"
+            >
+        @endif
+
+        @error($name)
+            <p class="mt-1.5 text-xs text-red-400">{{ $message }}</p>
+        @enderror
+    </div>
+@endif

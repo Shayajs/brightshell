@@ -24,26 +24,26 @@
         </header>
 
         <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <article class="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-5 ring-1 ring-white/5 transition hover:border-zinc-700">
-                <p class="text-[11px] font-semibold uppercase tracking-wide text-zinc-500">Mes cours</p>
+            <article class="bs-card">
+                <p class="bs-label">Mes cours</p>
                 <p class="mt-2 font-display text-2xl font-bold text-white">{{ $courses->count() }}</p>
                 <p class="mt-1 text-xs text-zinc-500">Parcours personnels, gérés par l’équipe</p>
             </article>
-            <article class="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-5 ring-1 ring-white/5 transition hover:border-zinc-700">
-                <p class="text-[11px] font-semibold uppercase tracking-wide text-zinc-500">En cours</p>
+            <article class="bs-card">
+                <p class="bs-label">En cours</p>
                 <p class="mt-2 font-display text-2xl font-bold text-white">{{ $courses->where('status', 'in_progress')->count() }}</p>
                 <p class="mt-1 text-xs text-zinc-500">Statut « En cours »</p>
             </article>
-            <article class="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-5 ring-1 ring-white/5 transition hover:border-zinc-700">
-                <p class="text-[11px] font-semibold uppercase tracking-wide text-zinc-500">Terminés</p>
+            <article class="bs-card">
+                <p class="bs-label">Terminés</p>
                 <p class="mt-2 font-display text-2xl font-bold text-white">{{ $courses->where('status', 'completed')->count() }}</p>
                 <p class="mt-1 text-xs text-zinc-500">Bravo pour la régularité</p>
             </article>
-            <article class="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-5 ring-1 ring-white/5 transition hover:border-violet-500/30">
-                <p class="text-[11px] font-semibold uppercase tracking-wide text-zinc-500">Matières</p>
+            <article class="bs-card transition hover:border-indigo-500/30">
+                <p class="bs-label">Matières</p>
                 <p class="mt-2 font-display text-2xl font-bold text-white">{{ $subjectsCount }}</p>
                 <p class="mt-1 text-xs text-zinc-500">Dossiers &amp; fichiers</p>
-                <a href="{{ route('portals.courses.matieres.index') }}" class="mt-3 inline-block text-xs font-semibold text-violet-400 hover:text-violet-300">Ouvrir →</a>
+                <a href="{{ route('portals.courses.matieres.index') }}" class="mt-3 inline-block text-xs font-semibold text-indigo-400 hover:text-indigo-300">Ouvrir →</a>
             </article>
         </div>
 

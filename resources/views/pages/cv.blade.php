@@ -158,6 +158,6 @@
 @endsection
 
 @section('bottom-nav')
-    <a href="{{ route('realisations') }}" class="bottom-link">Réalisations</a>
+    <a href="{{ route('homesite') }}#realisations" class="bottom-link">Réalisations</a>
     <a href="{{ route('home') }}" class="bottom-link">Accueil</a>
 @endsection

@@ -11,14 +11,14 @@
             <p class="mt-1 text-sm text-zinc-400">Vous êtes disponible automatiquement selon la plage par défaut. Bloquez vos indisponibilités (RDV, boulot) pour griser les créneaux concernés.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-            <a href="{{ route('agenda.preview') }}" target="_blank" class="flex items-center gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2.5 text-sm font-semibold text-amber-200 transition hover:bg-amber-500/20">
-                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            <a href="{{ route('agenda.preview') }}" target="_blank" class="bs-btn bs-btn--portal-secondary min-h-[44px] border-amber-500/40 text-amber-200 hover:border-amber-400/60 hover:text-amber-100">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                 Aperçu visiteur
             </a>
-            <button type="button" id="btn-availability" class="rounded-xl border border-zinc-700 px-3 py-2.5 text-sm font-semibold text-zinc-300 transition hover:border-emerald-500/50 hover:text-emerald-300">Disponibilité par défaut</button>
-            <button type="button" id="btn-busy" class="rounded-xl border border-zinc-700 px-3 py-2.5 text-sm font-semibold text-zinc-300 transition hover:border-zinc-500 hover:text-white">Occupé / indispo</button>
-            <button type="button" id="btn-bulk" class="rounded-xl border border-zinc-700 px-3 py-2.5 text-sm font-semibold text-zinc-300 transition hover:border-indigo-500/50 hover:text-indigo-300">Plage ponctuelle</button>
-            <button type="button" id="btn-new" class="rounded-xl border border-indigo-500/40 bg-indigo-600/90 px-3 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-500">+ Créneau</button>
+            <button type="button" id="btn-availability" class="bs-btn bs-btn--portal-secondary min-h-[44px] hover:border-emerald-500/50 hover:text-emerald-300">Disponibilité par défaut</button>
+            <button type="button" id="btn-busy" class="bs-btn bs-btn--portal-secondary min-h-[44px]">Occupé / indispo</button>
+            <button type="button" id="btn-bulk" class="bs-btn bs-btn--portal-secondary min-h-[44px] hover:border-indigo-500/50 hover:text-indigo-300">Plage ponctuelle</button>
+            <button type="button" id="btn-new" class="bs-btn bs-btn--portal min-h-[44px]">+ Créneau</button>
         </div>
     </header>
 

@@ -4,8 +4,10 @@
  */
 
 const BASE_COLOR = '#020b1c';
-const FPS_FALLBACK = 1000 / 30;
-const X_STEP = 26;
+/** Cap ~30 fps : l’aurora reste fluide sans saturer le worker / GPU */
+const TARGET_FRAME_MS = 1000 / 30;
+const FPS_FALLBACK = TARGET_FRAME_MS;
+const X_STEP = 32;
 
 // Teintes autorisées (bleu/cyan uniquement)
 const HUE_MIN = 192;
@@ -20,8 +22,8 @@ const AURORA = {
     thicknessRange: 0.22,
     speed: 0.22,
     speedThickness: 0.16,
-    blurBody: 36,
-    blurGlow: 68,
+    blurBody: 28,
+    blurGlow: 48,
 };
 
 /* ─── État ────────────────────────────────────────────────── */
@@ -179,8 +181,8 @@ function drawAuroraBody(steps, t) {
 }
 
 function drawInternalStreaks(t) {
-    // Sous-rubans internes animés par Perlin, toujours bleus
-    for (let k = 0; k < 4; k += 1) {
+    // Sous-rubans internes (2 au lieu de 4 : moins de blur GPU)
+    for (let k = 0; k < 2; k += 1) {
         const phase = 19.7 * k;
         const steps = [];
         for (let x = -X_STEP; x <= width + X_STEP; x += X_STEP) {
@@ -254,13 +256,18 @@ function drawFullRibbon(t) {
 }
 
 /* ─── Boucle principale ───────────────────────────────────── */
+let lastFrameAt = 0;
+
 function render(timestamp) {
     if (!running) return;
     if (!paused && ctx) {
         if (!startTime) startTime = timestamp;
-        const t = timestamp - startTime;
-        paintBase();
-        drawFullRibbon(t);
+        if (timestamp - lastFrameAt >= TARGET_FRAME_MS - 1) {
+            lastFrameAt = timestamp;
+            const t = timestamp - startTime;
+            paintBase();
+            drawFullRibbon(t);
+        }
     }
     rafId = scheduleFrame(render);
 }

@@ -9,6 +9,11 @@
     margin: 0 auto;
 }
 
+.services-main .service-card,
+.services-main .services-card {
+    border-radius: var(--bs-radius-lg, 1rem);
+}
+
 .services-title {
     font-size: 2.5rem;
     font-weight: 300;
@@ -253,6 +258,17 @@
         line-height: 1.7;
         margin-bottom: 0.6rem;
         padding-left: 1.25rem;
+    }
+}
+
+@media (max-width: 360px) {
+    .services-main {
+        padding: 4rem 0.75rem 2rem;
+    }
+
+    .services-title {
+        font-size: 1.35rem;
+        letter-spacing: 1.5px;
     }
 }
 

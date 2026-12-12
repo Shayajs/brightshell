@@ -62,28 +62,13 @@
             <input type="hidden" name="starts_at" id="field-start" value="{{ old('starts_at') }}">
             <input type="hidden" name="ends_at" id="field-end" value="{{ old('ends_at') }}">
             <div class="grid gap-3 sm:grid-cols-2">
-                <div>
-                    <label class="block text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-500">Prénom</label>
-                    <input type="text" name="first_name" value="{{ old('first_name') }}" required class="mt-1.5 w-full rounded-lg border border-zinc-700 bg-zinc-950/80 px-3 py-2 text-sm text-zinc-100 focus:border-indigo-500/50 focus:outline-none focus:ring-2 focus:ring-indigo-500/25">
-                </div>
-                <div>
-                    <label class="block text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-500">Nom</label>
-                    <input type="text" name="last_name" value="{{ old('last_name') }}" required class="mt-1.5 w-full rounded-lg border border-zinc-700 bg-zinc-950/80 px-3 py-2 text-sm text-zinc-100 focus:border-indigo-500/50 focus:outline-none focus:ring-2 focus:ring-indigo-500/25">
-                </div>
+                @include('layouts.partials.form-field', ['name' => 'first_name', 'label' => 'Prénom', 'required' => true])
+                @include('layouts.partials.form-field', ['name' => 'last_name', 'label' => 'Nom', 'required' => true])
             </div>
-            <div>
-                <label class="block text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-500">E-mail</label>
-                <input type="email" name="email" value="{{ old('email') }}" required class="mt-1.5 w-full rounded-lg border border-zinc-700 bg-zinc-950/80 px-3 py-2 text-sm text-zinc-100 focus:border-indigo-500/50 focus:outline-none focus:ring-2 focus:ring-indigo-500/25">
-            </div>
-            <div>
-                <label class="block text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-500">Téléphone <span class="normal-case font-normal text-zinc-600">(optionnel)</span></label>
-                <input type="tel" name="phone" value="{{ old('phone') }}" class="mt-1.5 w-full rounded-lg border border-zinc-700 bg-zinc-950/80 px-3 py-2 text-sm text-zinc-100 focus:border-indigo-500/50 focus:outline-none focus:ring-2 focus:ring-indigo-500/25">
-            </div>
-            <div>
-                <label class="block text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-500">Message <span class="normal-case font-normal text-zinc-600">(optionnel)</span></label>
-                <textarea name="message" rows="3" maxlength="2000" class="mt-1.5 w-full rounded-lg border border-zinc-700 bg-zinc-950/80 px-3 py-2 text-sm text-zinc-100 focus:border-indigo-500/50 focus:outline-none focus:ring-2 focus:ring-indigo-500/25">{{ old('message') }}</textarea>
-            </div>
-            <button type="submit" @if($previewMode) disabled @endif class="w-full rounded-lg border border-indigo-500/40 bg-indigo-600/90 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-50">
+            @include('layouts.partials.form-field', ['name' => 'email', 'label' => 'E-mail', 'type' => 'email', 'required' => true])
+            @include('layouts.partials.form-field', ['name' => 'phone', 'label' => 'Téléphone (optionnel)', 'type' => 'tel'])
+            @include('layouts.partials.form-field', ['name' => 'message', 'label' => 'Message (optionnel)', 'type' => 'textarea', 'rows' => 3])
+            <button type="submit" @if($previewMode) disabled @endif class="bs-btn bs-btn--portal bs-btn--block">
                 @if ($previewMode) Réservation désactivée (aperçu) @else Confirmer le rendez-vous @endif
             </button>
         </form>

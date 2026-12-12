@@ -87,7 +87,12 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="px-5 py-10 text-center text-zinc-500">Aucun message pour ce filtre.</td>
+                            <td colspan="8" class="px-5 py-8">
+                                @include('layouts.partials.empty-state', [
+                                    'title' => 'Aucun message',
+                                    'text' => 'Aucun message pour ce filtre.',
+                                ])
+                            </td>
                         </tr>
                     @endforelse
                 </tbody>

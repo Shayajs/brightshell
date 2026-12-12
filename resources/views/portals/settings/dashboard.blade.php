@@ -16,14 +16,14 @@
         @include('layouts.partials.flash')
 
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4 xl:gap-4">
-            <article class="flex min-h-0 min-w-0 flex-col rounded-2xl border border-zinc-800 bg-zinc-900/50 p-5 ring-1 ring-white/5">
-                <p class="text-[11px] font-semibold uppercase tracking-wide text-zinc-500">Compte</p>
+            <article class="bs-card flex min-h-0 min-w-0 flex-col">
+                <p class="bs-label">Compte</p>
                 <p class="mt-2 truncate font-display text-lg font-bold text-white">{{ $user->name }}</p>
                 <p class="mt-1 truncate text-xs text-zinc-500">{{ $user->email }}</p>
             </article>
 
-            <article class="flex min-h-0 min-w-0 flex-col rounded-2xl border border-zinc-800 bg-zinc-900/50 p-5 ring-1 ring-white/5">
-                <p class="text-[11px] font-semibold uppercase tracking-wide text-zinc-500">Dernière connexion</p>
+            <article class="bs-card flex min-h-0 min-w-0 flex-col">
+                <p class="bs-label">Dernière connexion</p>
                 @if ($user->previous_login_at)
                     <p class="mt-2 font-display text-lg font-bold text-white">{{ $user->previous_login_at->timezone(config('app.timezone'))->translatedFormat('j M Y, H:i') }}</p>
                     <p class="mt-1 text-xs text-zinc-500">IP : {{ $user->previous_login_ip ?? '—' }}</p>
@@ -32,14 +32,14 @@
                 @endif
             </article>
 
-            <article class="flex min-h-0 min-w-0 flex-col rounded-2xl border border-zinc-800 bg-zinc-900/50 p-5 ring-1 ring-white/5">
-                <p class="text-[11px] font-semibold uppercase tracking-wide text-zinc-500">Session actuelle</p>
+            <article class="bs-card flex min-h-0 min-w-0 flex-col">
+                <p class="bs-label">Session actuelle</p>
                 <p class="mt-2 font-display text-lg font-bold text-emerald-400/90">Active</p>
                 <p class="mt-1 text-xs text-zinc-500">IP : {{ request()->ip() }}</p>
             </article>
 
-            <article class="flex min-h-0 min-w-0 flex-col rounded-2xl border border-zinc-800 bg-zinc-900/50 p-5 ring-1 ring-white/5">
-                <p class="text-[11px] font-semibold uppercase tracking-wide text-zinc-500">Notifications</p>
+            <article class="bs-card flex min-h-0 min-w-0 flex-col">
+                <p class="bs-label">Notifications</p>
                 <p class="mt-2 font-display text-2xl font-bold text-white">{{ $unreadNotificationsCount }}</p>
                 <p class="mt-1 text-xs text-zinc-500">Non lues (base)</p>
                 <a href="{{ route('portals.settings.notifications.edit') }}" class="mt-2 inline-block text-xs font-semibold text-indigo-400 hover:text-indigo-300">Gérer →</a>

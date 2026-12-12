@@ -58,33 +58,74 @@
     </script>
 @endpush
 
-@extends('layouts.app', ['bodyClass' => 'home-vitrine'])
-
-@section('content')
-    <canvas id="hero-canvas" class="home-aurora-canvas" aria-hidden="true"></canvas>
-
-    <!-- Logo -->
-    <div class="logo-container">
-        <img src="{{ BrightshellBrand::siteLogoUrl() }}" alt="Logo BrightShell - Développement Web Full Stack - Solutions innovantes" class="main-logo">
-    </div>
-
-    <!-- Brand Name with wireframe typography -->
-    <div class="brand-name" id="brand-name-clipped">
-        <!-- Le texte clippé sera généré ici par JavaScript -->
-    </div>
-@endsection
-
-@push('vite')
-    @vite(['resources/css/quesako.css', 'resources/js/app.js', 'resources/js/quesako-public.js'])
-@endpush
-
-@section('bottom-nav')
-    <a href="{{ route('cv') }}" class="bottom-link">CV</a>
-    <a href="{{ route('contact') }}" class="bottom-link bottom-link--center">Contact</a>
-    <a href="{{ route('realisations') }}" class="bottom-link">Réalisations</a>
-@endsection
+@extends('layouts.app', ['bodyClass' => 'home-vitrine home-vitrine--immersive vitrine-top-chrome'])
 
 @php
     $showNavLinks = true;
-    $showScrollIndicator = true;
+    $showScrollIndicator = false;
 @endphp
+
+@section('content')
+    <div class="home-gate-stage" id="home-gate-stage" data-home-gate-stage>
+        <div class="home-gate-panel" data-home-gate-panel>
+            <canvas id="hero-canvas" class="home-aurora-canvas" aria-hidden="true"></canvas>
+
+            <!-- Logo : silhouette masquée + lumière / grain (volume sans asset 3D) -->
+            <div
+                class="logo-container"
+                style="--logo-url: url('{{ BrightshellBrand::siteLogoUrl() }}')"
+            >
+                <div
+                    class="main-logo-stack"
+                    role="img"
+                    aria-label="Logo BrightShell - Développement Web Full Stack - Solutions innovantes"
+                >
+                    <span class="main-logo-bloom" aria-hidden="true"></span>
+                    <span class="main-logo-depth" aria-hidden="true"></span>
+                    <span class="main-logo-lit" aria-hidden="true"></span>
+                    <span class="main-logo-sheen" aria-hidden="true"></span>
+                </div>
+            </div>
+
+            <!-- Brand Name with wireframe typography -->
+            <div class="brand-name" id="brand-name-clipped">
+                <!-- Le texte clippé sera généré ici par JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <button
+        type="button"
+        class="home-scroll-hint"
+        data-home-gate-trigger
+        aria-label="Découvrir le site"
+    >
+        <span class="home-scroll-hint__stack" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+        </span>
+    </button>
+@endsection
+
+@push('vite')
+    @vite(['resources/js/app.js', 'resources/js/home-gate.js'])
+@endpush
+
+@section('top-nav-links')
+    <li>
+        <button type="button" class="nav-link-btn nav-link-btn--primary" data-home-gate-trigger>
+            Découvrir
+        </button>
+    </li>
+    <li>
+        <a href="{{ route('homesite') }}#realisations" data-home-gate-trigger data-home-gate-hash="realisations">Réalisations</a>
+    </li>
+    <li>
+        <a href="{{ route('cv') }}">CV</a>
+    </li>
+    <li>
+        <a href="{{ route('contact') }}">Contact</a>
+    </li>
+@endsection

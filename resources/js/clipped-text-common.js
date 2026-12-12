@@ -126,6 +126,27 @@ export function createClippedText(text, options = {}) {
     const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
     svg.appendChild(defs);
 
+    // Dégradé de trait : lumière haut-gauche → profondeur bas-droite
+    const strokeGradId = `brand-stroke-grad-${Math.random().toString(36).slice(2, 9)}`;
+    const strokeGrad = document.createElementNS('http://www.w3.org/2000/svg', 'linearGradient');
+    strokeGrad.setAttribute('id', strokeGradId);
+    strokeGrad.setAttribute('x1', '0%');
+    strokeGrad.setAttribute('y1', '0%');
+    strokeGrad.setAttribute('x2', '100%');
+    strokeGrad.setAttribute('y2', '100%');
+    [
+        ['0%', '#ffffff'],
+        ['42%', color],
+        ['100%', '#8eacc8'],
+    ].forEach(([offset, stopColor]) => {
+        const stop = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
+        stop.setAttribute('offset', offset);
+        stop.setAttribute('stop-color', stopColor);
+        strokeGrad.appendChild(stop);
+    });
+    defs.appendChild(strokeGrad);
+    const strokePaint = `url(#${strokeGradId})`;
+
     // Pour chaque caractère (on utilise text.split pour garder les espaces pour le positionnement)
     let charIndex = 0;
     
@@ -183,9 +204,10 @@ export function createClippedText(text, options = {}) {
             repetition.setAttribute('text-anchor', 'middle');
             repetition.setAttribute('dominant-baseline', 'middle');
             repetition.setAttribute('fill', 'none');
-            repetition.setAttribute('stroke', color);
+            repetition.setAttribute('stroke', strokePaint);
             repetition.setAttribute('stroke-width', strokeWidth);
-            repetition.setAttribute('opacity', offset.opacity);
+            // Couches arrière plus « brume » : volume dans le fond
+            repetition.setAttribute('opacity', Math.max(0.12, offset.opacity * 0.92));
             repetition.textContent = char;
             
             repetitionsGroup.appendChild(repetition);
@@ -203,8 +225,9 @@ export function createClippedText(text, options = {}) {
         outline.setAttribute('text-anchor', 'middle');
         outline.setAttribute('dominant-baseline', 'middle');
         outline.setAttribute('fill', 'none');
-        outline.setAttribute('stroke', color);
+        outline.setAttribute('stroke', strokePaint);
         outline.setAttribute('stroke-width', strokeWidth);
+        outline.setAttribute('opacity', '0.95');
         outline.textContent = char;
         
         svg.appendChild(outline);

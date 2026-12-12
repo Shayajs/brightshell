@@ -18,7 +18,7 @@
                 @continue($key === 'home')
                 <a
                     href="{{ $portal['href'] }}"
-                    class="group flex flex-row items-center gap-5 rounded-2xl border border-zinc-800 bg-zinc-900/50 p-6 ring-1 ring-white/5 transition hover:border-indigo-500/40 hover:bg-zinc-900/80 hover:ring-indigo-500/10 sm:gap-6 sm:p-7"
+                    class="bs-card bs-card--interactive group flex flex-row items-center gap-5 p-6 sm:gap-6 sm:p-7"
                 >
                     @include('layouts.partials.portal-icon-mark', ['key' => $key, 'frame' => 'xl'])
                     <div class="min-w-0 flex-1">

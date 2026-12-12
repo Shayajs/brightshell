@@ -12,7 +12,7 @@
         $activeType = $oldType;
     }
     $activeType = $activeType ?? ContactMessage::TYPE_GENERAL;
-    $panelClass = $activeType === ContactMessage::TYPE_PROJECT ? 'auth-shell__panel--full' : '';
+    $panelClass = 'auth-shell__panel--contact'.($activeType === ContactMessage::TYPE_PROJECT ? ' auth-shell__panel--full' : '');
 
     $typeIntros = [
         ContactMessage::TYPE_GENERAL => 'Une question, une envie d’en savoir plus ? Écrivez-moi quelques lignes.',
@@ -31,9 +31,9 @@
 
     <h1 class="auth-title">Prendre contact</h1>
     <p class="auth-subtitle" data-contact-subtitle>{{ $typeIntros[$activeType] }}</p>
-    <p class="text-center text-xs text-zinc-500" style="margin-top: -0.5rem; margin-bottom: 1rem;">
+    <p class="contact-agenda-hint">
         Vous préférez un créneau ?
-        <a href="{{ route('agenda.index') }}" class="text-indigo-400 hover:text-indigo-300">Prendre rendez-vous</a>
+        <a href="{{ route('agenda.index') }}">Prendre rendez-vous</a>
     </p>
 
     <div

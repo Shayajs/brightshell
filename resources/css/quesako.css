@@ -162,15 +162,30 @@ body.quesako-vitrine main {
 }
 
 .quesako-cta-btn {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--bs-control-h, 2.75rem);
     text-decoration: none;
     border: 1px solid rgba(232, 240, 248, 0.34);
     color: rgba(232, 240, 248, 0.95);
-    padding: 0.6rem 1rem;
+    padding: 0.65rem 1.15rem;
     border-radius: 999px;
     font-size: 0.82rem;
+    font-weight: 700;
     letter-spacing: 0.1em;
     text-transform: uppercase;
+    transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.quesako-cta-btn:hover {
+    border-color: rgba(232, 240, 248, 0.55);
+    background: rgba(232, 240, 248, 0.06);
+}
+
+.quesako-cta-btn:focus-visible {
+    outline: none;
+    box-shadow: var(--bs-focus-ring, 0 0 0 3px rgba(78, 183, 255, 0.45));
 }
 
 .quesako-stats {

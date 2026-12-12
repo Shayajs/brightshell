@@ -8,7 +8,10 @@
     <h1 class="auth-title">{{ $title }}</h1>
     <p class="auth-subtitle">{{ $lead }}</p>
 
-    @if ($primaryUrl)
-        <a href="{{ $primaryUrl }}" class="auth-submit">{{ $primaryLabel }}</a>
-    @endif
+    <div class="bs-actions bs-actions--stack">
+        @if ($primaryUrl)
+            <a href="{{ $primaryUrl }}" class="auth-submit">{{ $primaryLabel }}</a>
+        @endif
+        <a href="{{ $siteUrl }}" class="bs-btn bs-btn--secondary bs-btn--block">Site BrightShell</a>
+    </div>
 @endsection

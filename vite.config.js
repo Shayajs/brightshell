@@ -14,6 +14,7 @@ export default defineConfig({
                 'resources/js/portal-shell.js',
                 'resources/js/collabs-team-messages.js',
                 'resources/js/app.js',
+                'resources/js/home-gate.js',
                 'resources/js/cv.js',
                 'resources/js/realisations.js',
                 'resources/js/services.js',

@@ -15,18 +15,18 @@
         </header>
 
         <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            <article class="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-5 ring-1 ring-white/5 transition hover:border-zinc-700">
-                <p class="text-[11px] font-semibold uppercase tracking-wide text-zinc-500">Projets actifs</p>
+            <article class="bs-card">
+                <p class="bs-label">Projets actifs</p>
                 <p class="mt-2 font-display text-2xl font-bold text-white">0</p>
                 <p class="mt-1 text-xs text-zinc-500">Bientôt synchronisés avec votre compte</p>
             </article>
-            <article class="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-5 ring-1 ring-white/5 transition hover:border-zinc-700">
-                <p class="text-[11px] font-semibold uppercase tracking-wide text-zinc-500">Messages</p>
+            <article class="bs-card">
+                <p class="bs-label">Messages</p>
                 <p class="mt-2 font-display text-2xl font-bold text-white">0</p>
                 <p class="mt-1 text-xs text-zinc-500">Tickets &amp; notifications</p>
             </article>
-            <article class="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-5 ring-1 ring-white/5 transition hover:border-zinc-700 sm:col-span-2 xl:col-span-1">
-                <p class="text-[11px] font-semibold uppercase tracking-wide text-zinc-500">Documents</p>
+            <article class="bs-card sm:col-span-2 xl:col-span-1">
+                <p class="bs-label">Documents</p>
                 <p class="mt-2 font-display text-2xl font-bold text-white">—</p>
                 <p class="mt-1 text-xs text-zinc-500">Devis, contrats, livrables</p>
             </article>
