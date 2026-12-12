@@ -6,6 +6,7 @@ use App\Models\AppointmentBooking;
 use App\Models\AppointmentSlot;
 use App\Models\ContactMessage;
 use App\Models\User;
+use App\Support\AvailabilityService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Collection;
 use Symfony\Component\Mime\Email;
@@ -76,22 +77,28 @@ class ContactAndBookingNotificationsTest extends TestCase
 
     public function test_booking_request_notifies_pro_and_personal_addresses(): void
     {
-        $slot = $this->futureSlot();
+        $halfDay = app(AvailabilityService::class)->halfDays()[0];
 
         $this->post('https://agenda.brightshell.test/reserver', [
-            'starts_at' => $slot->starts_at->toIso8601String(),
-            'ends_at' => $slot->ends_at->toIso8601String(),
+            'half_days' => [$halfDay['key']],
             'first_name' => 'Paul',
             'last_name' => 'Durand',
             'email' => 'paul@example.com',
+            'message' => 'Parler d’un site.',
         ])->assertRedirect();
 
-        $this->assertDatabaseHas('appointment_bookings', ['email' => 'paul@example.com', 'status' => AppointmentBooking::STATUS_PENDING]);
-        $this->assertSame(AppointmentSlot::STATUS_BOOKED, $slot->fresh()->status);
+        $booking = AppointmentBooking::query()->where('email', 'paul@example.com')->first();
+        $this->assertNotNull($booking);
+        $this->assertSame(AppointmentBooking::STATUS_PENDING, $booking->status);
+        $this->assertNull($booking->appointment_slot_id);
+        $this->assertSame($halfDay['date'], $booking->half_days[0]['date']);
+        $this->assertSame($halfDay['period'], $booking->half_days[0]['period']);
+        $this->assertSame(0, AppointmentSlot::query()->count());
 
         $emails = $this->sentEmails();
         $this->assertCount(2, $emails);
         $this->assertStringStartsWith('[RDV]', (string) $emails->first()->getSubject());
+        $this->assertStringContainsString($halfDay['periodLabel'], (string) $emails->first()->getHtmlBody());
     }
 
     public function test_admin_sees_pending_requests_in_menu_and_list(): void
@@ -99,6 +106,10 @@ class ContactAndBookingNotificationsTest extends TestCase
         $slot = $this->futureSlot();
         AppointmentBooking::create([
             'appointment_slot_id' => $slot->id,
+            'half_days' => [[
+                'date' => $slot->starts_at->toDateString(),
+                'period' => AppointmentBooking::PERIOD_MORNING,
+            ]],
             'status' => AppointmentBooking::STATUS_PENDING,
             'first_name' => 'Paul',
             'last_name' => 'Durand',
@@ -117,6 +128,7 @@ class ContactAndBookingNotificationsTest extends TestCase
             ->getOnHost('admin.brightshell.test', '/agenda/demandes')
             ->assertOk()
             ->assertSee('Paul Durand')
+            ->assertSee('Matin')
             ->assertSee('Demandes de RDV')
             ->assertSee('1 à traiter', false);
     }
@@ -169,6 +181,8 @@ class ContactAndBookingNotificationsTest extends TestCase
 
         $this->assertSame(AppointmentBooking::STATUS_CANCELLED, $booking->fresh()->status);
         $this->assertSame(AppointmentSlot::STATUS_OPEN, $slot->fresh()->status);
-        $this->assertStringContainsString('annulé', (string) $this->sentEmails()->sole()->getSubject());
+        $email = $this->sentEmails()->sole();
+        $this->assertStringContainsString('annulé', (string) $email->getSubject());
+        $this->assertStringNotContainsString('Choisir un autre créneau', (string) $email->getHtmlBody());
     }
 }

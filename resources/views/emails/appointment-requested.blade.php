@@ -10,7 +10,11 @@
         <p style="margin:0 0 6px;color:#a1a1aa;font-size:0.78rem;text-transform:uppercase;letter-spacing:0.12em;">Rendez-vous</p>
         <h1 style="margin:0 0 16px;font-size:1.2rem;color:#fafafa;">Nouvelle demande de rendez-vous</h1>
 
-        @if ($slot)
+        @if (! empty($halfDays))
+            <p style="margin:0 0 18px;padding:12px 14px;background:#0c0c0f;border-radius:8px;border:1px solid #27272a;color:#c4b5fd;font-weight:600;">
+                {{ implode(' · ', $halfDays) }}
+            </p>
+        @elseif ($slot)
             <p style="margin:0 0 18px;padding:12px 14px;background:#0c0c0f;border-radius:8px;border:1px solid #27272a;color:#c4b5fd;font-weight:600;">
                 {{ $slot->formattedRange() }}
             </p>

@@ -90,6 +90,10 @@
                 </a>
             </div>
             @if(isset($showNavLinks) && $showNavLinks)
+            <details class="nav-menu" open>
+            <summary class="nav-menu__toggle" aria-label="Menu">
+                <span class="nav-menu__bars" aria-hidden="true"></span>
+            </summary>
             <ul class="nav-links" data-site-top-nav-links>
                 @hasSection('top-nav-links')
                     @yield('top-nav-links')
@@ -116,6 +120,20 @@
                     </li>
                 @endauth
             </ul>
+            </details>
+            <script>
+                (function () {
+                    var menu = document.querySelector('.nav-menu');
+                    if (!menu || !window.matchMedia) return;
+                    var mq = window.matchMedia('(max-width: 768px)');
+                    var sync = function () {
+                        if (mq.matches) menu.removeAttribute('open');
+                        else menu.setAttribute('open', '');
+                    };
+                    if (mq.matches) menu.removeAttribute('open');
+                    mq.addEventListener('change', sync);
+                })();
+            </script>
             @endif
         </nav>
     @endunless

@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\AppointmentBooking;
 use App\Models\AvailabilitySetting;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
@@ -59,6 +60,67 @@ class AvailabilityService
         }
 
         return $out;
+    }
+
+    /**
+     * Demi-journées proposées au visiteur : matin, puis entre midi et après-midi,
+     * sur les jours ouvrés de l'horizon. L'heure exacte n'est pas choisie ici.
+     *
+     * @return list<array{date: string, period: string, key: string, weekKey: string, weekday: string, dayNumber: string, dayLabel: string, periodLabel: string}>
+     */
+    public function halfDays(): array
+    {
+        $s = $this->settings();
+
+        if (! $s->active) {
+            return [];
+        }
+
+        $tz = $this->tz();
+        $now = Carbon::now($tz);
+        $limit = $now->copy()->addWeeks(max(1, (int) $s->horizon_weeks))->endOfDay();
+        $weekdays = array_map('intval', (array) $s->weekdays);
+        $labels = AppointmentBooking::periodLabels();
+        $out = [];
+
+        $day = $now->copy()->startOfDay();
+        while ($day <= $limit) {
+            if (in_array($day->isoWeekday(), $weekdays, true)) {
+                $isToday = $day->isSameDay($now);
+                $noon = $day->copy()->setTime(12, 0);
+                $dayEnd = $this->applyTime($day, (string) $s->end_time);
+
+                if (! $isToday || $now->lt($noon)) {
+                    $out[] = $this->halfDayRow($day, AppointmentBooking::PERIOD_MORNING, $labels);
+                }
+                if (! $isToday || $now->lt($dayEnd)) {
+                    $out[] = $this->halfDayRow($day, AppointmentBooking::PERIOD_MIDDAY, $labels);
+                }
+            }
+            $day->addDay();
+        }
+
+        return $out;
+    }
+
+    /**
+     * @param  array<string, string>  $labels
+     * @return array{date: string, period: string, key: string, weekKey: string, weekday: string, dayNumber: string, dayLabel: string, periodLabel: string}
+     */
+    private function halfDayRow(Carbon $day, string $period, array $labels): array
+    {
+        $date = $day->toDateString();
+
+        return [
+            'date' => $date,
+            'period' => $period,
+            'key' => $date.'|'.$period,
+            'weekKey' => $day->format('o-\WW'),
+            'weekday' => mb_ucfirst($day->copy()->locale('fr')->isoFormat('ddd')),
+            'dayNumber' => $day->format('j'),
+            'dayLabel' => mb_ucfirst($day->copy()->locale('fr')->isoFormat('dddd D MMMM')),
+            'periodLabel' => $labels[$period] ?? $period,
+        ];
     }
 
     /**

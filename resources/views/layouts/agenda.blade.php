@@ -19,7 +19,7 @@
     @vite(['resources/css/app.css'])
     @stack('head')
 </head>
-<body class="min-h-full bg-zinc-950 text-zinc-100 antialiased">
+<body class="@yield('body_class', 'min-h-full bg-zinc-950 text-zinc-100 antialiased')">
     @yield('content')
     @stack('scripts')
 </body>

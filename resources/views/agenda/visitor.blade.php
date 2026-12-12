@@ -4,113 +4,159 @@
 
 @section('title', 'Prendre rendez-vous')
 
+@section('body_class', 'agenda-visit')
+
 @section('content')
-<div class="mx-auto flex min-h-screen w-full max-w-7xl flex-col px-4 py-6 sm:px-8 sm:py-10">
-    <header class="mb-6 flex flex-wrap items-start justify-between gap-4">
-        <div>
-            <a href="{{ BrightshellDomain::publicSiteUrl() }}" class="text-xs font-semibold uppercase tracking-[0.18em] text-zinc-500 transition hover:text-indigo-300">← BrightShell</a>
-            <h1 class="mt-2 font-display text-3xl font-bold text-white">Prendre rendez-vous</h1>
-            <p class="mt-1 text-sm text-zinc-400">Cliquez un créneau disponible pour réserver.</p>
+@php
+    $selected = array_map('strval', (array) old('half_days', []));
+    $weeks = collect($halfDays)->groupBy('weekKey')->map(function ($options) {
+        $first = \Illuminate\Support\Carbon::parse($options->first()['date'])->locale('fr');
+        $last = \Illuminate\Support\Carbon::parse($options->last()['date'])->locale('fr');
+        if ($first->isSameDay($last)) {
+            $label = $first->isoFormat('D MMMM');
+        } elseif ($first->month === $last->month) {
+            $label = $first->isoFormat('D').' – '.$last->isoFormat('D MMMM');
+        } else {
+            $label = $first->isoFormat('D MMM').' – '.$last->isoFormat('D MMM');
+        }
+
+        return [
+            'label' => $label,
+            'days' => $options->groupBy('date'),
+        ];
+    })->values();
+    $picked = count($selected);
+@endphp
+<div class="agenda-visit__glow" aria-hidden="true"></div>
+<div class="agenda-visit__page">
+    <header class="agenda-visit__header">
+        <a href="{{ BrightshellDomain::publicSiteUrl() }}" class="agenda-visit__back">← BrightShell</a>
+        <p class="agenda-visit__kicker">Rendez-vous</p>
+        <div class="agenda-visit__heading">
+            <h1 class="agenda-visit__title">Prendre rendez-vous</h1>
+            @if ($previewMode)
+                <a href="{{ route('agenda.manage') }}" class="agenda-visit__preview-back">← Retour à la gestion</a>
+            @endif
         </div>
-        @if ($previewMode)
-            <a href="{{ route('agenda.manage') }}"
-               class="rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-2.5 text-sm font-semibold text-amber-200 transition hover:bg-amber-500/20">
-                ← Retour à la gestion
-            </a>
-        @endif
+        <p class="agenda-visit__lead">Dites ce dont vous avez besoin, et les demi-journées qui vous arrangent. L’heure exacte vient ensuite.</p>
     </header>
 
     @if ($previewMode)
-        <div class="mb-5 flex items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
-            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-            Mode aperçu visiteur — la réservation est désactivée.
-        </div>
+        <p class="agenda-visit__banner">Aperçu visiteur — l’envoi est désactivé.</p>
     @endif
 
     @include('layouts.partials.flash')
 
-    @if ($errors->any())
-        <div class="mb-5 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200">
-            <ul class="list-disc space-y-1 pl-5">
-                @foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach
-            </ul>
-        </div>
-    @endif
+    <form method="post" action="{{ route('agenda.book') }}" class="agenda-visit__form" data-agenda-form>
+        @csrf
+        <input type="text" name="website" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true">
 
-    @include('agenda.partials.toolbar')
+        <section class="agenda-visit__card" aria-labelledby="agenda-when">
+            <p class="agenda-visit__step" id="agenda-when">01 · Quand</p>
+            @if ($weeks->isEmpty())
+                <p class="agenda-visit__empty">Aucune demi-journée n’est ouverte pour le moment. Vous pouvez écrire via <a href="{{ route('contact') }}">la page contact</a>.</p>
+            @else
+                <div class="agenda-weekbar">
+                    <button type="button" class="agenda-weekbar__nav" data-agenda-prev aria-label="Semaine précédente">←</button>
+                    <p class="agenda-weekbar__label" data-agenda-week-label>{{ $weeks[0]['label'] }}</p>
+                    <button type="button" class="agenda-weekbar__nav" data-agenda-next aria-label="Semaine suivante">→</button>
+                </div>
+                <p class="agenda-visit__hint">Matin, ou entre midi et l’après-midi. Plusieurs choix possibles.</p>
+                @foreach ($weeks as $index => $week)
+                    <div class="agenda-week" data-agenda-week data-label="{{ $week['label'] }}" @if($index !== 0) hidden @endif>
+                        @foreach ($week['days'] as $options)
+                            <div class="agenda-day">
+                                <div class="agenda-day__when">
+                                    <span class="agenda-day__num">{{ $options->first()['dayNumber'] }}</span>
+                                    <span class="agenda-day__name">{{ $options->first()['weekday'] }}</span>
+                                </div>
+                                <div class="agenda-day__slots">
+                                    @foreach ($options as $option)
+                                        <label class="agenda-chip">
+                                            <input
+                                                type="checkbox"
+                                                name="half_days[]"
+                                                value="{{ $option['key'] }}"
+                                                class="agenda-chip__input"
+                                                @checked(in_array($option['key'], $selected, true))
+                                            >
+                                            <span>{{ $option['period'] === 'morning' ? 'Matin' : 'Midi – après-midi' }}</span>
+                                        </label>
+                                    @endforeach
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                @endforeach
+                <p class="agenda-count" data-agenda-count>
+                    @if ($picked === 0)
+                        Aucune demi-journée choisie
+                    @elseif ($picked === 1)
+                        1 demi-journée choisie
+                    @else
+                        {{ $picked }} demi-journées choisies
+                    @endif
+                </p>
+            @endif
+        </section>
 
-    <section class="flex-1 rounded-2xl border border-zinc-800 bg-zinc-900/40 p-3 ring-1 ring-white/5 sm:p-5">
-        <div id="cal-root"></div>
-        <div class="mt-4 flex flex-wrap items-center gap-4 text-xs text-zinc-500">
-            <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-indigo-500"></span> Disponible</span>
-            <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-zinc-700"></span> Occupé / indisponible</span>
-        </div>
-    </section>
-</div>
-
-{{-- Modale de réservation --}}
-<div id="modal-book" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4">
-    <div class="w-full max-w-md rounded-2xl border border-indigo-500/25 bg-zinc-900 p-6 ring-1 ring-white/10">
-        <div class="mb-4 flex items-center justify-between gap-3">
-            <h2 class="font-display text-lg font-bold text-white">Vos coordonnées</h2>
-            <button type="button" class="modal-close text-zinc-500 hover:text-white" aria-label="Fermer">✕</button>
-        </div>
-        <p id="chosen-slot" class="mb-4 rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-3 py-2 text-sm font-semibold text-indigo-200"></p>
-        <form method="post" action="{{ route('agenda.book') }}" class="space-y-3">
-            @csrf
-            <input type="text" name="website" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true">
-            <input type="hidden" name="starts_at" id="field-start" value="{{ old('starts_at') }}">
-            <input type="hidden" name="ends_at" id="field-end" value="{{ old('ends_at') }}">
-            <div class="grid gap-3 sm:grid-cols-2">
+        <section class="agenda-visit__card" aria-labelledby="agenda-who">
+            <p class="agenda-visit__step" id="agenda-who">02 · Vous</p>
+            <div class="agenda-visit__grid">
                 @include('layouts.partials.form-field', ['name' => 'first_name', 'label' => 'Prénom', 'required' => true])
                 @include('layouts.partials.form-field', ['name' => 'last_name', 'label' => 'Nom', 'required' => true])
             </div>
             @include('layouts.partials.form-field', ['name' => 'email', 'label' => 'E-mail', 'type' => 'email', 'required' => true])
-            @include('layouts.partials.form-field', ['name' => 'phone', 'label' => 'Téléphone (optionnel)', 'type' => 'tel'])
-            @include('layouts.partials.form-field', ['name' => 'message', 'label' => 'Message (optionnel)', 'type' => 'textarea', 'rows' => 3])
-            <button type="submit" @if($previewMode) disabled @endif class="bs-btn bs-btn--portal bs-btn--block">
-                @if ($previewMode) Réservation désactivée (aperçu) @else Confirmer le rendez-vous @endif
+            @include('layouts.partials.form-field', ['name' => 'phone', 'label' => 'Téléphone', 'type' => 'tel'])
+        </section>
+
+        <section class="agenda-visit__card" aria-labelledby="agenda-need">
+            <p class="agenda-visit__step" id="agenda-need">03 · Le sujet</p>
+            @include('layouts.partials.form-field', ['name' => 'message', 'label' => 'Votre besoin', 'type' => 'textarea', 'rows' => 4, 'required' => true])
+            <button type="submit" @if($previewMode || $weeks->isEmpty()) disabled @endif class="agenda-visit__submit">
+                @if ($previewMode) Envoi désactivé @else Envoyer la demande @endif
             </button>
-        </form>
-    </div>
+        </section>
+    </form>
 </div>
 @endsection
 
 @push('scripts')
 <script>
-window.__AGENDA__ = {
-    slots: @json($slots),
-    busy: @json($busy),
-    mode: 'visitor',
-    previewMode: @json($previewMode),
-    oldStartAt: @json((string) old('starts_at')),
-};
-</script>
-@include('agenda.partials.calendar-js')
-<script>
 (function () {
-    const A = window.__AGENDA__;
-    const chosen = document.getElementById('chosen-slot');
-    const fieldStart = document.getElementById('field-start');
-    const fieldEnd = document.getElementById('field-end');
+    const weeks = Array.from(document.querySelectorAll('[data-agenda-week]'));
+    const label = document.querySelector('[data-agenda-week-label]');
+    const prev = document.querySelector('[data-agenda-prev]');
+    const next = document.querySelector('[data-agenda-next]');
+    const count = document.querySelector('[data-agenda-count]');
+    if (!weeks.length) return;
 
-    window.agendaOnSlotClick = function (slot) {
-        if (slot.busy) return;
-        fieldStart.value = slot.startAt;
-        fieldEnd.value = slot.endAt;
-        chosen.textContent = `${AgendaCal.prettyDay(slot.day)} · ${slot.start} – ${slot.end}`;
-        AgendaCal.showModal('modal-book');
+    let index = weeks.findIndex((week) => week.querySelector('input:checked'));
+    if (index < 0) index = 0;
+
+    const show = (nextIndex) => {
+        index = Math.max(0, Math.min(weeks.length - 1, nextIndex));
+        weeks.forEach((week, i) => { week.hidden = i !== index; });
+        if (label) label.textContent = weeks[index].dataset.label || '';
+        if (prev) prev.disabled = index === 0;
+        if (next) next.disabled = index === weeks.length - 1;
     };
 
-    AgendaCal.init();
+    const recount = () => {
+        if (!count) return;
+        const n = document.querySelectorAll('.agenda-chip__input:checked').length;
+        count.textContent = n === 0
+            ? 'Aucune demi-journée choisie'
+            : (n === 1 ? '1 demi-journée choisie' : n + ' demi-journées choisies');
+    };
 
-    if (A.oldStartAt) {
-        const slot = A.slots.find(s => s.startAt === A.oldStartAt);
-        if (slot) {
-            AgendaCal.goToDay(slot.day);
-            window.agendaOnSlotClick(slot);
-        }
-    }
+    prev?.addEventListener('click', () => show(index - 1));
+    next?.addEventListener('click', () => show(index + 1));
+    document.querySelectorAll('.agenda-chip__input').forEach((input) => {
+        input.addEventListener('change', recount);
+    });
+    show(index);
+    recount();
 })();
 </script>
 @endpush

@@ -116,6 +116,9 @@ function bindHomesiteHashLinks(root) {
                 return;
             }
             event.preventDefault();
+            if (window.matchMedia('(max-width: 768px)').matches) {
+                document.querySelector('.nav-menu[open]')?.removeAttribute('open');
+            }
             if (location.hash !== `#${id}`) {
                 history.pushState({ homesite: true }, '', homesiteUrl(id));
             }
@@ -206,6 +209,9 @@ async function enterHomesite({ hash = '', push = true } = {}) {
             document.body.classList.remove('home-vitrine', 'home-vitrine--immersive', 'home-gate-transitioning');
             document.body.classList.add('homesite-page', 'vitrine-top-chrome');
             document.querySelectorAll('.context-menu').forEach((node) => node.remove());
+            if (window.matchMedia('(max-width: 768px)').matches) {
+                document.querySelector('.nav-menu[open]')?.removeAttribute('open');
+            }
             swapTopNavForHomesite();
             bindHomesiteInteractions(incoming);
             document.body.classList.remove('home-gate-busy');

@@ -20,20 +20,35 @@ class AppointmentBookingsController extends Controller
         $status = (string) $request->query('status', AppointmentBooking::STATUS_PENDING);
         $when = (string) $request->query('when', 'upcoming');
 
-        $query = AppointmentBooking::query()
-            ->with('slot')
-            ->join('appointment_slots', 'appointment_slots.id', '=', 'appointment_bookings.appointment_slot_id')
-            ->select('appointment_bookings.*');
+        $query = AppointmentBooking::query()->with('slot');
+        $today = now()->toDateString();
+        $startOfToday = now()->startOfDay();
 
         if (array_key_exists($status, AppointmentBooking::statusChoices())) {
-            $query->where('appointment_bookings.status', $status);
+            $query->where('status', $status);
         }
 
+        $firstDay = $this->firstHalfDaySql();
+
         if ($when === 'past') {
-            $query->where('appointment_slots.starts_at', '<', now())->orderByDesc('appointment_slots.starts_at');
+            $query->where(function ($q) use ($today, $startOfToday, $firstDay): void {
+                $q->whereRaw($firstDay.' < ?', [$today])
+                    ->orWhere(function ($q) use ($startOfToday): void {
+                        $q->whereNull('half_days')
+                            ->whereHas('slot', fn ($slot) => $slot->where('starts_at', '<', $startOfToday));
+                    });
+            })->orderByRaw($firstDay.' desc')->orderByDesc('created_at');
         } else {
             $when = 'upcoming';
-            $query->where('appointment_slots.starts_at', '>=', now()->startOfDay())->orderBy('appointment_slots.starts_at');
+            $query->where(function ($q) use ($today, $startOfToday, $firstDay): void {
+                $q->whereRaw($firstDay.' >= ?', [$today])
+                    ->orWhere(function ($q) use ($startOfToday): void {
+                        $q->whereNull('half_days')->where(function ($q) use ($startOfToday): void {
+                            $q->whereDoesntHave('slot')
+                                ->orWhereHas('slot', fn ($slot) => $slot->where('starts_at', '>=', $startOfToday));
+                        });
+                    });
+            })->orderByRaw($firstDay)->orderBy('created_at');
         }
 
         return view('admin.appointment-bookings.index', [
@@ -67,11 +82,15 @@ class AppointmentBookingsController extends Controller
         DB::transaction(function () use ($booking, $validated): void {
             $booking->update(['status' => $validated['status']]);
 
-            if ($validated['status'] === AppointmentBooking::STATUS_CANCELLED) {
-                $booking->slot?->update(['status' => AppointmentSlot::STATUS_OPEN]);
-            } else {
-                $booking->slot?->update(['status' => AppointmentSlot::STATUS_BOOKED]);
+            if (! $booking->slot) {
+                return;
             }
+
+            $booking->slot->update([
+                'status' => $validated['status'] === AppointmentBooking::STATUS_CANCELLED
+                    ? AppointmentSlot::STATUS_OPEN
+                    : AppointmentSlot::STATUS_BOOKED,
+            ]);
         });
 
         $notified = false;
@@ -94,5 +113,16 @@ class AppointmentBookingsController extends Controller
                 ? "Rendez-vous {$label}. {$booking->fullName()} a été prévenu(e) par e-mail."
                 : "Rendez-vous {$label}, mais l’e-mail au visiteur n’a pas pu partir. Prévenez-le directement."
         );
+    }
+
+    private function firstHalfDaySql(): string
+    {
+        $path = 'JSON_UNQUOTE(JSON_EXTRACT(half_days, \'$[0].date\'))';
+
+        if (DB::getDriverName() === 'sqlite') {
+            $path = 'json_extract(half_days, \'$[0].date\')';
+        }
+
+        return $path;
     }
 }

@@ -41,6 +41,24 @@ class PortalHomeTest extends TestCase
             ->assertRedirect('https://cv.brightshell.test');
     }
 
+    public function test_vitrine_stays_on_the_apex_and_www_only(): void
+    {
+        $this->getOnHost('brightshell.test', '/homesite')->assertOk();
+        $this->getOnHost('www.brightshell.test', '/homesite')->assertOk();
+
+        $this->getOnHost('contact.brightshell.test', '/homesite')->assertNotFound();
+        $this->getOnHost('cv.brightshell.test', '/homesite')->assertNotFound();
+        $this->getOnHost('admin.brightshell.test', '/homesite')->assertNotFound();
+
+        $this->getOnHost('contact.brightshell.test', '/')->assertOk();
+        $this->getOnHost('cv.brightshell.test', '/')->assertOk();
+
+        $this->getOnHost('apps.brightshell.test', '/')
+            ->assertRedirect('https://brightshell.test/');
+        $this->getOnHost('apps.brightshell.test', '/homesite')
+            ->assertRedirect('https://brightshell.test/');
+    }
+
     public function test_guest_on_cours_sees_the_door(): void
     {
         $this->getOnHost('cours.brightshell.test', '/')

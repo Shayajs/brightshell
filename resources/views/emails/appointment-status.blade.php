@@ -14,19 +14,20 @@
 
         <p style="margin:0 0 16px;">Bonjour {{ $booking->first_name }},</p>
 
-        @if ($slot)
+        @if (! empty($halfDays))
+            <p style="margin:0 0 18px;padding:12px 14px;background:#0c0c0f;border-radius:8px;border:1px solid #27272a;font-weight:600;color:{{ $confirmed ? '#86efac' : '#fca5a5' }};">
+                {{ implode(' · ', $halfDays) }}
+            </p>
+        @elseif ($slot)
             <p style="margin:0 0 18px;padding:12px 14px;background:#0c0c0f;border-radius:8px;border:1px solid #27272a;font-weight:600;color:{{ $confirmed ? '#86efac' : '#fca5a5' }};{{ $confirmed ? '' : 'text-decoration:line-through;' }}">
                 {{ $slot->formattedRange() }}
             </p>
         @endif
 
         @if ($confirmed)
-            <p style="margin:0 0 16px;">C’est noté de mon côté, à très bientôt.</p>
+            <p style="margin:0 0 16px;">C’est noté. Je place l’heure et je vous reviens.</p>
         @else
-            <p style="margin:0 0 16px;">Je ne pourrai pas assurer ce créneau. Vous pouvez en choisir un autre sur l’agenda, ou simplement répondre à cet e-mail.</p>
-            <p style="margin:0 0 16px;">
-                <a href="{{ route('agenda.index') }}" style="display:inline-block;padding:10px 16px;border-radius:8px;background:#e8f0fa;color:#07111f;font-weight:700;text-decoration:none;">Choisir un autre créneau</a>
-            </p>
+            <p style="margin:0 0 16px;">Je ne pourrai pas donner suite à cette demande. Vous pouvez répondre à cet e-mail si besoin.</p>
         @endif
 
         @if ($note)

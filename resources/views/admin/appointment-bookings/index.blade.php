@@ -53,7 +53,13 @@
             ])>
                 <div class="flex flex-wrap items-start justify-between gap-4">
                     <div class="min-w-0">
-                        <p class="font-display text-lg font-bold text-white">{{ $booking->slot?->formattedRange() ?? 'Créneau supprimé' }}</p>
+                        <p class="font-display text-lg font-bold text-white">
+                            @if ($booking->halfDayLines() !== [])
+                                {{ implode(' · ', $booking->halfDayLines()) }}
+                            @else
+                                {{ $booking->slot?->formattedRange() ?? 'Sans horaire' }}
+                            @endif
+                        </p>
                         <p class="mt-1 text-sm text-zinc-300">
                             {{ $booking->fullName() }}
                             · <a href="mailto:{{ $booking->email }}" class="font-mono text-xs text-indigo-400 hover:text-indigo-300">{{ $booking->email }}</a>
@@ -81,7 +87,7 @@
                         <button type="submit" name="status" value="{{ AppointmentBooking::STATUS_CONFIRMED }}" class="rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500">Confirmer</button>
                     @endif
                     @if ($booking->status !== AppointmentBooking::STATUS_CANCELLED)
-                        <button type="submit" name="status" value="{{ AppointmentBooking::STATUS_CANCELLED }}" class="rounded-lg border border-red-500/40 px-4 py-2 text-xs font-semibold text-red-300 hover:bg-red-500/10" onclick="return confirm({{ \Illuminate\Support\Js::from('Annuler ce rendez-vous et prévenir '.$booking->first_name.' par e-mail ?') }})">Annuler</button>
+                        <button type="submit" name="status" value="{{ AppointmentBooking::STATUS_CANCELLED }}" class="rounded-lg border border-red-500/40 px-4 py-2 text-xs font-semibold text-red-300 hover:bg-red-500/10" onclick="return confirm({{ \Illuminate\Support\Js::from(($booking->status === AppointmentBooking::STATUS_PENDING ? 'Refuser cette demande et prévenir ' : 'Annuler ce rendez-vous et prévenir ').$booking->first_name.' par e-mail ?') }})">{{ $booking->status === AppointmentBooking::STATUS_PENDING ? 'Refuser' : 'Annuler' }}</button>
                     @endif
                 </form>
             </article>

@@ -20,11 +20,10 @@ class AppointmentRequested extends Mailable
 
     public function envelope(): Envelope
     {
-        $slot = $this->booking->slot;
-        $when = $slot?->formattedRange() ?? 'créneau inconnu';
+        $when = $this->booking->halfDaySummary();
 
         return new Envelope(
-            subject: '[RDV] '.$when.' — '.$this->booking->fullName(),
+            subject: '[RDV] '.($when !== '' ? $when.' — ' : '').$this->booking->fullName(),
             replyTo: [
                 new Address($this->booking->email, $this->booking->fullName()),
             ],
@@ -39,6 +38,7 @@ class AppointmentRequested extends Mailable
             with: [
                 'booking' => $this->booking,
                 'slot' => $this->booking->slot,
+                'halfDays' => $this->booking->halfDayLines(),
             ],
         );
     }

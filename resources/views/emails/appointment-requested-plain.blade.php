@@ -1,6 +1,9 @@
 [RDV] Nouvelle demande de rendez-vous
 
-@if ($slot)
+@if (! empty($halfDays))
+Demi-journées : {{ implode(' · ', $halfDays) }}
+
+@elseif ($slot)
 Créneau : {{ $slot->formattedRange() }}
 
 @endif

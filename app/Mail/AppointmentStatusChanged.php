@@ -22,7 +22,7 @@ class AppointmentStatusChanged extends Mailable
     public function envelope(): Envelope
     {
         $confirmed = $this->booking->status === AppointmentBooking::STATUS_CONFIRMED;
-        $when = $this->booking->slot?->formattedRange() ?? '';
+        $when = $this->booking->halfDaySummary() ?: ($this->booking->slot?->formattedRange() ?? '');
         $replyTo = (string) (config('brightshell.contact_recipient') ?: config('mail.from.address'));
 
         return new Envelope(
@@ -39,6 +39,7 @@ class AppointmentStatusChanged extends Mailable
             with: [
                 'booking' => $this->booking,
                 'slot' => $this->booking->slot,
+                'halfDays' => $this->booking->halfDayLines(),
                 'confirmed' => $this->booking->status === AppointmentBooking::STATUS_CONFIRMED,
                 'note' => $this->note,
             ],

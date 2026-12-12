@@ -2,15 +2,17 @@
 
 Bonjour {{ $booking->first_name }},
 
-@if ($slot)
+@if (! empty($halfDays))
+Demi-journées : {{ implode(' · ', $halfDays) }}
+
+@elseif ($slot)
 Créneau : {{ $slot->formattedRange() }}
 
 @endif
 @if ($confirmed)
-C’est noté de mon côté, à très bientôt.
+C’est noté. Je place l’heure et je vous reviens.
 @else
-Je ne pourrai pas assurer ce créneau. Vous pouvez en choisir un autre : {{ route('agenda.index') }}
-ou simplement répondre à cet e-mail.
+Je ne pourrai pas donner suite à cette demande. Vous pouvez répondre à cet e-mail si besoin.
 @endif
 @if ($note)
 

@@ -14,17 +14,16 @@ use Illuminate\Support\Collection;
 
 class AgendaController extends Controller
 {
-    public function __construct(private readonly AvailabilityService $availability)
-    {
-    }
+    public function __construct(private readonly AvailabilityService $availability) {}
 
     /**
      * Calendrier public de réservation (agenda.*), y compris pour un admin connecté.
      */
     public function index(): View
     {
-        return view('agenda.visitor', $this->buildSlots(false) + [
+        return view('agenda.visitor', [
             'previewMode' => false,
+            'halfDays' => $this->availability->halfDays(),
         ]);
     }
 
@@ -47,8 +46,9 @@ class AgendaController extends Controller
             return redirect()->route('agenda.index');
         }
 
-        return view('agenda.visitor', $this->buildSlots(false) + [
+        return view('agenda.visitor', [
             'previewMode' => true,
+            'halfDays' => $this->availability->halfDays(),
         ]);
     }
 

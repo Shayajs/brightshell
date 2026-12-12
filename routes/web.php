@@ -39,9 +39,19 @@ if (is_string($rootDomain) && $rootDomain !== '' && is_array($vitrineSubs) && $v
         });
 }
 
-Route::middleware(['block.web.on.api.host', 'block.web.on.shield.host'])->group(function () use ($registerVitrine): void {
-    $registerVitrine('');
-});
+// La vitrine n’existe que sur l’apex et les sous-domaines vitrine (www).
+// Un portail (contact.*, cv.*, admin.*, …) ne doit pas resservir /homesite.
+if (is_string($rootDomain) && $rootDomain !== '') {
+    Route::domain($rootDomain)
+        ->middleware(['block.web.on.api.host', 'block.web.on.shield.host'])
+        ->group(function () use ($registerVitrine): void {
+            $registerVitrine('');
+        });
+} else {
+    Route::middleware(['block.web.on.api.host', 'block.web.on.shield.host'])->group(function () use ($registerVitrine): void {
+        $registerVitrine('');
+    });
+}
 
 if (is_string($rootDomain) && $rootDomain !== '') {
     $reservedSubs = PortalRegistry::reservedSubdomains();
@@ -49,7 +59,8 @@ if (is_string($rootDomain) && $rootDomain !== '') {
         static fn (string $sub): string => preg_quote($sub, '/'),
         $reservedSubs
     );
-    $subPattern = '^(?!'.implode('$|^', $escapedSubs).'$)[a-z0-9-]+$';
+    // Le motif est compilé dans l’hôte complet : pas de ^/$, sinon « contact » passe.
+    $subPattern = '(?!(?:'.implode('|', $escapedSubs).')\.)[a-z0-9-]+';
 
     Route::domain('{sub}.'.$rootDomain)
         ->where(['sub' => $subPattern])
